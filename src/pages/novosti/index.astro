@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import Band from '../../components/Band.astro';
+import site from '../../data/site.json';
+import { getCollection } from 'astro:content';
+const news = (await getCollection('news')).sort((a, b) => +b.data.date - +a.data.date);
+const t = site.pages.news.title;
+---
+<Base title={t}>
+  <Band title={t} />
+  <section class="sec" style="padding-top: 64px">
+    <div class="wrap narrow nlist">
+      {news.map((n) => (
+        <article>
+          <time datetime={n.data.date.toISOString().slice(0, 10)}>{n.data.dateLabel}</time>
+          <div><h2 class="h3" style="font-size: 22px"><a href={`/novosti/${n.id}/`}>{n.data.title}</a></h2><p class="txt" style="font-size: 16px">{n.data.summary}</p></div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

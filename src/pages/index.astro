@@ -1,0 +1,253 @@
+---
+import Base from '../layouts/Base.astro';
+import Head from '../components/Head.astro';
+import Icon from '../components/Icon.astro';
+import LeadForm from '../components/LeadForm.astro';
+import site from '../data/site.json';
+import { getCollection } from 'astro:content';
+
+const news = (await getCollection('news')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const { hero, about, timeline, core, tech, platforms: pl, partners, security, school, requestBlock } = site;
+const G = pl.golosar, D = pl.dobroslov;
+
+// Высоты полос волны на первом экране (рисунок, не данные)
+const bars = [18, 34, 52, 40, 70, 96, 62, 120, 84, 150, 110, 176, 132, 96, 158, 120, 80, 136, 100, 64, 112, 76, 48, 88, 56, 36, 60, 30, 22, 14];
+// Волна плеера: одинаковая на сервере и в браузере
+const waveBars = (seed: number, n = 56) => {
+  let x = seed * 9301 + 49297;
+  return Array.from({ length: n }, () => { x = (x * 9301 + 49297) % 233280; return 6 + Math.round((x / 233280) * 26); });
+};
+---
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero__text">
+        <span class="eyebrow">{hero.eyebrow}</span>
+        <h1 class="h1">{hero.title}</h1>
+        <p class="hero__lead">{hero.lead}</p>
+        <div class="hero__btns">
+          <a href={hero.primary.href} class="btn btn--primary">{hero.primary.label}</a>
+          <a href={hero.secondary.href} class="btn btn--ghost">{hero.secondary.label}</a>
+        </div>
+        <div class="hero__badges">{hero.badges.map((b) => <span><Icon name="check" size={18} />{b}</span>)}</div>
+      </div>
+      <div class="hero__wave" aria-hidden="true">
+        {bars.map((b, i) => <i style={`height:${b}px;opacity:${(0.25 + 0.6 * b / 176).toFixed(2)};animation-delay:-${((i * 0.17) % 2.8).toFixed(2)}s`}></i>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="nums">
+    <div class="wrap grid">
+      {site.numbers.map((n) => <div class="num"><b>{n.value}</b><span>{n.label}</span></div>)}
+    </div>
+  </section>
+
+  <section id="about" class="sec">
+    <div class="wrap">
+      <Head eyebrow={about.eyebrow} title={about.title} />
+      <div class="about">
+        <ul class="checklist">{about.points.map((p) => <li><Icon name="check" size={22} /><span>{p}</span></li>)}</ul>
+        <div class="mission"><span class="eyebrow">{about.missionLabel}</span><p>{about.mission}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top: 0">
+    <div class="wrap">
+      <Head eyebrow={timeline.eyebrow} title={timeline.title} />
+      <div class="tl">
+        <div class="tl__line" aria-hidden="true"></div>
+        <ol class="tl__items" style="list-style: none; margin: 0; padding: 0">
+          {timeline.items.map((t) => <li class="tl__item"><span class="tl__dot" aria-hidden="true"></span><span class="tl__date">{t.date}</span><span class="tl__text">{t.text}</span></li>)}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="tech" class="core">
+    <div class="wrap">
+      <Head eyebrow={core.eyebrow} title={core.title} lead={core.lead} />
+      <div class="core__row">
+        <div class="core__left">
+          <ul class="checklist">{core.features.map((f) => <li><Icon name="check" size={20} /><span>{f}</span></li>)}</ul>
+          <div class="diagram" aria-label="Golosar TTS — основа платформ Голосарь и Доброслов">
+            <div class="diagram__root"><Icon name="wave" size={22} />{core.diagram.root}</div>
+            <div class="diagram__v"></div><div class="diagram__h"></div>
+            <div class="diagram__legs"><div class="diagram__v"></div><div class="diagram__v"></div></div>
+            <div class="diagram__kids">{core.diagram.children.map((k) => <div class="diagram__kid"><b>{k.title}</b><span>{k.sub}</span></div>)}</div>
+          </div>
+        </div>
+        <div class="core__right">
+          <span class="samples__title">{core.samplesTitle}</span>
+          {core.samples.map((s, i) => (
+            <div class="sample js-sample">
+              <button type="button" class="sample__play" aria-label={`${site.labels.listen}: ${s.title}`} disabled={!s.src}>
+                <span class="i-play"><Icon name="play" size={20} /></span><span class="i-pause" hidden><Icon name="pause" size={20} /></span>
+              </button>
+              <div class="sample__body">
+                <div class="sample__top"><span><b>{s.title}</b> · {s.sub}</span><span class="sample__time">0:00</span></div>
+                <div class="wave" aria-hidden="true">{waveBars(i + 1).map((h) => <i style={`height:${h}px`}></i>)}</div>
+              </div>
+              {s.src && <audio preload="metadata" src={s.src}></audio>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <Head eyebrow={tech.eyebrow} title={tech.title} />
+      <div class="grid">
+        {tech.items.map((t) => <div class="card card--sm"><span class="icobox"><Icon name={t.icon} /></span><h3 class="h3" style="font-size: 18px; padding-top: 4px">{t.title}</h3><p class="txt">{t.text}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section id="platforms" class="sec sec--alt">
+    <div class="wrap">
+      <Head eyebrow={pl.eyebrow} title={pl.title} />
+
+      <article class="plat">
+        <div class="plat__head">
+          <div><h3 class="plat__name">{G.name}</h3><p class="plat__sub">{G.sub}</p></div>
+          <a href={site.links.golosar} class="btn btn--ghost" target="_blank" rel="noopener">{G.link} →</a>
+        </div>
+        <div class="plat__row">
+          <div class="plat__col">
+            <p class="lead">{G.lead}</p>
+            <div class="shot">{G.screenshot.src ? <img src={G.screenshot.src} alt={G.screenshot.alt} loading="lazy" /> : G.screenshot.alt}</div>
+          </div>
+          <div class="plat__col--side">
+            <div class="video js-video">
+              {G.video.poster && <img src={G.video.poster} alt="" loading="lazy" />}
+              {G.video.src && <video preload="none" playsinline src={G.video.src} poster={G.video.poster || undefined} hidden></video>}
+              <button type="button" class="video__play" aria-label={`${site.labels.watch}: ${G.video.title}`} disabled={!G.video.src}><Icon name="play" size={24} /></button>
+              <span class="video__dur">{G.video.duration}</span>
+            </div>
+            <span class="video__title">{G.video.title}</span>
+          </div>
+        </div>
+        <div class="grid" style="--min: 260px; gap: 16px">
+          {G.directions.map((d) => (
+            <div class="card card--sm">
+              <div class="dir__head"><h3 class="h3" style="font-size: 18px">{d.name}</h3><span class={`pill pill--${d.status}`}>{pl.statuses[d.status as 'work' | 'test']}</span></div>
+              <p class="txt">{d.text}</p>
+              {d.note && <span class="dir__note"><Icon name="note" size={16} />{d.note}</span>}
+              <a class="dir__link" href={d.href} target="_blank" rel="noopener">{d.link} →</a>
+            </div>
+          ))}
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px">
+          <span class="soon__label">{G.soonLabel}</span>
+          <div class="grid" style="--min: 320px; gap: 16px">
+            {G.soon.map((s) => <div class="soon"><h3 class="h3">{s.name}</h3><p class="txt">{s.text}</p></div>)}
+          </div>
+        </div>
+      </article>
+
+      <article class="plat">
+        <div class="plat__head">
+          <div><h3 class="plat__name">{D.name}</h3><p class="plat__sub">{D.sub}</p></div>
+          <a href={site.links.dobroslov} class="btn btn--ghost" target="_blank" rel="noopener">{D.link} →</a>
+        </div>
+        <div class="plat__row plat__row--center">
+          <div class="plat__col">
+            <p class="lead">{D.lead}</p>
+            <div class="chips">{D.audiences.map((a) => <span class="chip">{a}</span>)}</div>
+            <div class="callbox">
+              <span class="callbox__ico"><Icon name="head" size={24} /></span>
+              <div class="callbox__text"><b>{D.call.title}</b><span>{D.call.text}</span></div>
+              <a href={site.links.dobroslovCall} class="btn btn--primary" target="_blank" rel="noopener">{D.call.button}</a>
+            </div>
+          </div>
+          <div class="plat__col--side">
+            <div class="shot">{D.screenshot.src ? <img src={D.screenshot.src} alt={D.screenshot.alt} loading="lazy" /> : D.screenshot.alt}</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="partners" class="sec">
+    <div class="wrap">
+      <Head eyebrow={partners.eyebrow} title={partners.title} />
+      <div class="grid" style="--min: 280px">
+        {partners.items.map((p) => <div class="card"><span class="icobox"><Icon name={p.icon} /></span><h3 class="h3" style="padding-top: 4px">{p.title}</h3><p class="txt">{p.text}</p></div>)}
+      </div>
+      <div style="padding-top: 40px"><a href="#request" class="btn btn--primary">{partners.button}</a></div>
+    </div>
+  </section>
+
+  <section class="sec sec--alt">
+    <div class="wrap">
+      <Head eyebrow={security.eyebrow} title={security.title} />
+      <div class="grid" style="gap: 32px">
+        {security.items.map((s) => <div class="sitem"><span class="icobox"><Icon name={s.icon} /></span><div><b>{s.title}</b><span class="txt">{s.text}</span></div></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="news-head"><Head eyebrow={site.newsBlock.eyebrow} title={site.newsBlock.title} /><a href="/novosti/">{site.newsBlock.all} →</a></div>
+      <div class="grid" style="--min: 300px">
+        {news.map((n) => <a class="card ncard" href={`/novosti/${n.id}/`}><time class="ncard__date" datetime={n.data.date.toISOString().slice(0, 10)}>{n.data.dateLabel}</time><h3 class="h3">{n.data.title}</h3><p class="txt">{n.data.summary}</p><span class="ncard__more">{site.newsBlock.read} →</span></a>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--alt">
+    <div class="wrap">
+      <div class="school">
+        <div class="head" style="margin: 0"><span class="eyebrow">{school.eyebrow}</span><h2 class="h2">{school.title}</h2><p class="lead">{school.lead}</p></div>
+        <div class="grid" style="gap: 32px">{school.steps.map((s) => <div class="step"><span class="step__n">{s.n}</span><b>{s.title}</b><span class="txt">{s.text}</span></div>)}</div>
+        <div><a href="/shkola/" class="btn btn--primary">{school.button}</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="request" class="sec">
+    <div class="wrap narrow">
+      <Head eyebrow={requestBlock.eyebrow} title={requestBlock.title} lead={requestBlock.lead} />
+      <LeadForm kind="request" />
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Плееры примеров: волна закрашивается по мере воспроизведения
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const all: HTMLAudioElement[] = [];
+  document.querySelectorAll<HTMLElement>('.js-sample').forEach((el) => {
+    const audio = el.querySelector('audio');
+    if (!audio) return;
+    all.push(audio);
+    const btn = el.querySelector('button')!;
+    const bars = [...el.querySelectorAll<HTMLElement>('.wave i')];
+    const time = el.querySelector('.sample__time')!;
+    const ip = el.querySelector<HTMLElement>('.i-play')!, ipa = el.querySelector<HTMLElement>('.i-pause')!;
+    const paint = () => { const p = audio.duration ? audio.currentTime / audio.duration : 0; bars.forEach((b, i) => b.classList.toggle('on', i / bars.length < p)); time.textContent = fmt(audio.currentTime || 0); };
+    audio.addEventListener('loadedmetadata', () => { time.textContent = fmt(audio.duration); });
+    audio.addEventListener('timeupdate', paint);
+    audio.addEventListener('play', () => { ip.hidden = true; ipa.hidden = false; });
+    audio.addEventListener('pause', () => { ip.hidden = false; ipa.hidden = true; });
+    audio.addEventListener('ended', () => { audio.currentTime = 0; paint(); });
+    btn.addEventListener('click', () => { if (audio.paused) { all.forEach((a) => a !== audio && a.pause()); audio.play(); } else audio.pause(); });
+    el.querySelector('.wave')!.addEventListener('click', (e) => {
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      if (audio.duration) audio.currentTime = ((e as MouseEvent).clientX - r.left) / r.width * audio.duration;
+    });
+  });
+  // Видео: по кнопке показываем плеер
+  document.querySelectorAll<HTMLElement>('.js-video').forEach((el) => {
+    const v = el.querySelector('video');
+    const b = el.querySelector<HTMLButtonElement>('.video__play');
+    if (!v || !b) return;
+    b.addEventListener('click', () => {
+      v.hidden = false; v.controls = true; b.remove(); el.querySelector('.video__dur')?.remove(); el.querySelector('img')?.remove(); v.play();
+    });
+  });
+</script>

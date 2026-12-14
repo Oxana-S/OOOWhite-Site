@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Band from '../../components/Band.astro';
+import site from '../../data/site.json';
+import { getCollection, render } from 'astro:content';
+export async function getStaticPaths() {
+  const news = await getCollection('news');
+  return news.map((n) => ({ params: { id: n.id }, props: { n } }));
+}
+const { n } = Astro.props;
+const { Content } = await render(n);
+---
+<Base title={n.data.title} description={n.data.summary}>
+  <Band title={n.data.title} crumbs={[{ label: site.pages.news.title, href: '/novosti/' }]} />
+  <section class="sec" style="padding-top: 56px">
+    <div class="wrap narrow">
+      <time class="ncard__date" datetime={n.data.date.toISOString().slice(0, 10)}>{n.data.dateLabel}</time>
+      <div class="prose" style="margin-top: 20px"><Content /></div>
+      <p style="margin-top: 48px"><a href="/novosti/" style="font-weight: 600; text-decoration: none">← {site.newsBlock.all}</a></p>
+    </div>
+  </section>
+</Base>

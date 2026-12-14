@@ -1,0 +1,13 @@
+---
+// Шапка внутренней страницы: «Главная / …», заголовок, подзаголовок
+import site from '../data/site.json';
+interface Props { title: string; lead?: string; crumbs?: { label: string; href: string }[]; }
+const { title, lead, crumbs = [] } = Astro.props;
+---
+<section class="band">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Навигация"><a href="/">{site.labels.home}</a>{crumbs.map((c) => <> / <a href={c.href}>{c.label}</a></>)} / {title}</nav>
+    <h1 class="page-h1">{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+  </div>
+</section>

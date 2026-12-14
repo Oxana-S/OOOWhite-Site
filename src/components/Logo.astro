@@ -1,0 +1,11 @@
+---
+import Icon from './Icon.astro';
+import site from '../data/site.json';
+---
+<a href="/" class="logo" aria-label={`${site.company.name} — ${site.labels.toHome}`}>
+  <span class="logo__mark"><Icon name="wave" size={22} /></span>
+  <span class="logo__text">
+    <span class="logo__name">{site.company.brand}</span>
+    <span class="logo__tag">{site.company.tagline}</span>
+  </span>
+</a>

@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Band from '../components/Band.astro';
+import Head from '../components/Head.astro';
+import Icon from '../components/Icon.astro';
+import LeadForm from '../components/LeadForm.astro';
+import site from '../data/site.json';
+const p = site.pages.contacts, k = site.contacts;
+---
+<Base title={p.title}>
+  <Band title={p.title} />
+  <section class="sec" style="padding-top: 64px">
+    <div class="wrap stack">
+      <div class="grid" style="--min: 280px">
+        <div class="card"><span class="icobox"><Icon name="doc" /></span><span class="kcard__label">{p.emailLabel}</span><span class="kcard__value"><a href={`mailto:${k.email}`}>{k.email}</a></span></div>
+        <div class="card"><span class="icobox"><Icon name="head" /></span><span class="kcard__label">{p.phoneLabel}</span><span class="kcard__value"><a href={k.phoneHref}>{k.phone}</a><span class="kcard__hint">{k.hours}</span></span></div>
+        <div class="card"><span class="icobox"><Icon name="build" /></span><span class="kcard__label">{p.addressLabel}</span><span class="kcard__value">{site.company.address}</span></div>
+      </div>
+      <div class="narrow">
+        <Head eyebrow={p.formEyebrow} title={p.formTitle} />
+        <LeadForm kind="request" />
+      </div>
+    </div>
+  </section>
+</Base>

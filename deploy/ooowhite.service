@@ -1,0 +1,18 @@
+[Unit]
+Description=ooowhite.ru — сайт ООО «УАЙТ»
+After=network.target
+
+[Service]
+Type=simple
+User=ooowhite
+WorkingDirectory=/opt/ooowhite
+EnvironmentFile=/etc/ooowhite.env
+ExecStart=/usr/bin/node /opt/ooowhite/dist/server/entry.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/ooowhite
+
+[Install]
+WantedBy=multi-user.target

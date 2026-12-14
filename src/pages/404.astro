@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+const t = site.pages.notFound;
+---
+<Base title={t.title}>
+  <section class="sec">
+    <div class="wrap narrow" style="display: flex; flex-direction: column; gap: 20px; align-items: flex-start">
+      <span class="eyebrow">404</span>
+      <h1 class="page-h1">{t.title}</h1>
+      <p class="lead">{t.text}</p>
+      <a class="btn btn--primary" href="/">{t.button}</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Band from '../components/Band.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+const c = site.company, p = site.pages.requisites;
+const R = p.rows;
+const rows: [string, string][] = [
+  [R.fullName, c.fullName], [R.name, c.name], [R.inn, c.inn], [R.kpp, c.kpp], [R.ogrn, c.ogrn],
+  [R.address, c.address], [R.director, c.director], [R.phone, site.contacts.phone], [R.email, c.legalEmail],
+];
+---
+<Base title={p.title}>
+  <Band title={p.title} />
+  <section class="sec" style="padding-top: 64px">
+    <div class="wrap narrow" style="display: flex; flex-direction: column; gap: 64px">
+      <table class="req"><tbody>{rows.map(([k, v]) => <tr><td>{k}</td><td>{v}</td></tr>)}</tbody></table>
+      <div>
+        <h2 class="h2" style="font-size: 26px; margin-bottom: 16px">{p.docsTitle}</h2>
+        {p.docs.map((d) => <a class="doclink" href={d.href} target="_blank" rel="noopener"><Icon name="doc" size={22} />{d.label}</a>)}
+      </div>
+    </div>
+  </section>
+</Base>
