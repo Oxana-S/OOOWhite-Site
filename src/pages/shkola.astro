@@ -13,11 +13,11 @@ const p = site.school.page;
     <div class="wrap stack">
       <div>
         <Head eyebrow={p.howEyebrow} title={p.howTitle} />
-        <div class="grid">{p.how.map((c) => <div class="card"><span class="icobox"><Icon name={c.icon} /></span><h3 class="h3" style="padding-top: 4px">{c.title}</h3><p class="txt">{c.text}</p></div>)}</div>
+        <div class="grid">{p.how.map((c) => <div class="card card--row"><span class="icobox"><Icon name={c.icon} /></span><h3 class="h3" style="padding-top: 4px">{c.title}</h3><p class="txt">{c.text}</p></div>)}</div>
       </div>
       <div>
         <Head eyebrow={p.tracksEyebrow} title={p.tracksTitle} />
-        <div class="grid" style="--min: 320px">{p.tracks.map((c) => <div class="card"><span class="icobox"><Icon name={c.icon} /></span><h3 class="h3" style="padding-top: 4px">{c.title}</h3><p class="txt">{c.text}</p></div>)}</div>
+        <div class="grid" style="--min: 320px">{p.tracks.map((c) => <div class="card card--row"><span class="icobox"><Icon name={c.icon} /></span><h3 class="h3" style="padding-top: 4px">{c.title}</h3><p class="txt">{c.text}</p></div>)}</div>
       </div>
       <div class="narrow">
         <Head eyebrow={p.formEyebrow} title={p.formTitle} />

@@ -101,7 +101,7 @@ const waveBars = (seed: number, n = 56) => {
     <div class="wrap">
       <Head eyebrow={tech.eyebrow} title={tech.title} />
       <div class="grid">
-        {tech.items.map((t) => <div class="card card--sm"><span class="icobox"><Icon name={t.icon} /></span><h3 class="h3" style="font-size: 18px; padding-top: 4px">{t.title}</h3><p class="txt">{t.text}</p></div>)}
+        {tech.items.map((t) => <div class="card card--sm card--row"><span class="icobox"><Icon name={t.icon} /></span><h3 class="h3" style="font-size: 18px; padding-top: 4px">{t.title}</h3><p class="txt">{t.text}</p></div>)}
       </div>
     </div>
   </section>
@@ -175,7 +175,7 @@ const waveBars = (seed: number, n = 56) => {
     <div class="wrap">
       <Head eyebrow={partners.eyebrow} title={partners.title} />
       <div class="grid" style="--min: 280px">
-        {partners.items.map((p) => <div class="card"><span class="icobox"><Icon name={p.icon} /></span><h3 class="h3" style="padding-top: 4px">{p.title}</h3><p class="txt">{p.text}</p></div>)}
+        {partners.items.map((p) => <div class="card card--row"><span class="icobox"><Icon name={p.icon} /></span><h3 class="h3" style="padding-top: 4px">{p.title}</h3><p class="txt">{p.text}</p></div>)}
       </div>
       <div style="padding-top: 40px"><a href="#request" class="btn btn--primary">{partners.button}</a></div>
     </div>

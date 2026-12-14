@@ -53,9 +53,15 @@ const orgLd = {
     </div>
     <div class="wrap hdr__main">
       <Logo />
-      <nav class="hdr__nav" aria-label={L.mainMenu}>
+      <div class="hdr__mob">
+        <a class="hdr__call" href={site.contacts.phoneHref} aria-label={site.contacts.phone}><Icon name="phone" size={22} /></a>
+        <button type="button" class="hdr__burger js-burger" aria-expanded="false" aria-controls="mainnav" aria-label={L.menu}><span></span><span></span><span></span></button>
+      </div>
+      <nav class="hdr__nav" id="mainnav" aria-label={L.mainMenu}>
         {site.nav.main.map((l) => <a href={l.href}>{l.label}</a>)}
+        {site.nav.top.map((l) => <a href={l.href} class="hdr__only-mob">{l.label}</a>)}
         <a href={site.nav.cta.href} class="btn btn--primary btn--sm">{site.nav.cta.label}</a>
+        <a href={site.contacts.phoneHref} class="hdr__only-mob hdr__phone">{site.contacts.phone}</a>
       </nav>
     </div>
   </header>
@@ -121,6 +127,16 @@ const orgLd = {
     </div>
   </footer>
 
+  <script>
+    // Меню на телефоне
+    const burger = document.querySelector<HTMLButtonElement>('.js-burger');
+    const hdr = document.querySelector('.hdr');
+    burger?.addEventListener('click', () => {
+      const open = hdr!.classList.toggle('is-open');
+      burger.setAttribute('aria-expanded', String(open));
+    });
+    document.querySelectorAll('#mainnav a').forEach((a) => a.addEventListener('click', () => { hdr!.classList.remove('is-open'); burger?.setAttribute('aria-expanded', 'false'); }));
+  </script>
   <script>
     // Отправка форм заявки и подписки
     async function send(url: string, form: HTMLFormElement, data: Record<string, unknown>) {
