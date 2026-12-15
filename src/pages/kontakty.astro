@@ -5,10 +5,11 @@ import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
 import { STATIC_DEMO } from '../lib/text';
 const P = site.contactsPage, ct = site.contacts, c = site.company, T = P.call, ui = site.ui;
+// подпись группы («Телефоны», «Почта») — только у первой строки группы
 const items = [
-  { l: P.labels.phone, v: ct.phone, h: ct.hours, big: true, href: ct.phoneHref },
-  { l: P.labels.email, v: ct.email, h: '', big: false, href: `mailto:${ct.email}` },
-  { l: P.labels.address, v: c.address, h: '', big: false, href: '' },
+  ...ct.phones.map((p, i) => ({ l: i ? '' : P.labels.phone, v: p.label, h: i === ct.phones.length - 1 ? ct.hours : '', big: true, href: p.href, kind: P.labels.phone })),
+  ...ct.emails.map((e, i) => ({ l: i ? '' : P.labels.email, v: e, h: '', big: false, href: `mailto:${e}`, kind: P.labels.email })),
+  { l: P.labels.address, v: c.address, h: '', big: false, href: '', kind: P.labels.address },
 ];
 // виджет Доброслова: адрес скрипта и код ИИ-сотрудника — из окружения сборки (их даёт агент Доброслова)
 const widget = { src: import.meta.env.PUBLIC_DOBROSLOV_WIDGET_SRC || '', agent: import.meta.env.PUBLIC_DOBROSLOV_AGENT || '', demo: STATIC_DEMO };
@@ -32,7 +33,7 @@ const widget = { src: import.meta.env.PUBLIC_DOBROSLOV_WIDGET_SRC || '', agent: 
       </div>
       <div class="c5">
         <div class="kontakt">{items.map((k) => (
-          <div class="kontakt__it"><div><p class="kontakt__l">{k.l}</p><p class={`kontakt__v${k.big ? ' kontakt__v--big' : ''}`}>{k.href ? <a href={k.href}>{k.v}</a> : k.v}</p>{k.h && <p class="kontakt__h">{k.h}</p>}</div><button class="ibtn" data-copy={k.v} data-tip={ui.copy} data-done={ui.copied} aria-label={`${ui.copy}: ${k.l.toLowerCase()}`}><Icon name="copy" /></button></div>
+          <div class="kontakt__it"><div>{k.l && <p class="kontakt__l">{k.l}</p>}<p class={`kontakt__v${k.big ? ' kontakt__v--big' : ''}`}>{k.href ? <a href={k.href}>{k.v}</a> : k.v}</p>{k.h && <p class="kontakt__h">{k.h}</p>}</div><button class="ibtn" data-copy={k.v} data-tip={ui.copy} data-done={ui.copied} aria-label={`${ui.copy}: ${k.v}`}><Icon name="copy" /></button></div>
         ))}</div>
         <a class="link" style="margin-top:var(--space-4)" href={P.writeLink.href}>{P.writeLink.label} <Icon name="arrow" /></a>
       </div>

@@ -42,7 +42,7 @@ export async function full(): Promise<string> {
     `${site.schoolPage.whoTitle}:`, ...site.schoolPage.who.map((t) => `- ${t.title}: ${t.text}`), '');
   L.push('## Новости', ...news.map((n) => `- ${n.data.dateLabel}: ${n.data.title}. ${n.data.summary}`), '');
   L.push('## Контакты и реквизиты',
-    `- Почта: ${site.contacts.email}`, `- Телефон: ${site.contacts.phone} (${site.contacts.hours})`,
+    `- Почта: ${site.contacts.emails.join(', ')}`, `- Телефоны: ${site.contacts.phones.map((p) => p.label).join(', ')} (${site.contacts.hours})`,
     `- ${c.fullName}, ИНН ${c.inn}, КПП ${c.kpp}, ОГРН ${c.ogrn}`, `- Адрес: ${c.address}`,
     `- Участник «Сколково» ${c.skolkovo}; Московский инновационный кластер, ${c.mik}`);
   return L.join('\n');

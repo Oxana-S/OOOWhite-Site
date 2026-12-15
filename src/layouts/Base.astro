@@ -24,10 +24,10 @@ const ogImage = new URL(seo.ogImage, U).href;
 const orgLd = {
   '@context': 'https://schema.org', '@type': 'Organization', '@id': `${U}/#org`,
   name: c.name, legalName: c.fullName, alternateName: ['УАЙТ', 'Лаборатория речевых технологий УАЙТ'], description: site.site.description,
-  url: U, logo: ogImage, image: ogImage, email: ct.email, telephone: ct.phone, foundingDate: c.since,
+  url: U, logo: ogImage, image: ogImage, email: ct.emails, telephone: ct.phones.map((p) => p.label), foundingDate: c.since,
   taxID: c.inn, vatID: c.inn, identifier: [{ '@type': 'PropertyValue', propertyID: 'ОГРН', value: c.ogrn }, { '@type': 'PropertyValue', propertyID: 'КПП', value: c.kpp }],
   address: { '@type': 'PostalAddress', streetAddress: c.postal.street, postalCode: c.postal.index, addressLocality: c.postal.city, addressCountry: c.postal.country },
-  contactPoint: { '@type': 'ContactPoint', telephone: ct.phone, email: ct.email, contactType: 'customer support', areaServed: 'RU', availableLanguage: 'ru', hoursAvailable: 'Mo-Fr' },
+  contactPoint: ct.phones.map((p) => ({ '@type': 'ContactPoint', telephone: p.label, email: ct.emails[0], contactType: 'customer support', areaServed: 'RU', availableLanguage: 'ru', hoursAvailable: 'Mo-Fr' })),
   sameAs: seo.sameAs, brand: seo.brands.map((name) => ({ '@type': 'Brand', name })), knowsAbout: seo.keywords.split(', '),
 };
 const webLd = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${U}/#site`, url: U, name: seo.siteName, inLanguage: 'ru-RU', publisher: { '@id': `${U}/#org` } };
@@ -74,7 +74,7 @@ const formTexts = { ...site.forms, nl: ft.newsletter };
     <button class="hdr__menu" aria-label={ui.menu} aria-expanded="false"><Icon name="menu" /></button>
   </div>
 </header>
-<div class="mnav">{nav.items.map((l) => <a href={l.href}>{l.label}</a>)}<a class="hdr__phone" href={ct.phoneHref}>{ct.phone}</a><a class="btn btn--light" href={nav.mobileCta.href}>{nav.mobileCta.label}</a></div>
+<div class="mnav">{nav.items.map((l) => <a href={l.href}>{l.label}</a>)}{ct.phones.map((p) => <a class="hdr__phone" href={p.href}>{p.label}</a>)}<a class="btn btn--light" href={nav.mobileCta.href}>{nav.mobileCta.label}</a></div>
 
 <main><slot /></main>
 
@@ -88,7 +88,7 @@ const formTexts = { ...site.forms, nl: ft.newsletter };
       <div class="ftr__about"><Logo /><p>{ft.about}</p></div>
       <div class="ftr__col"><p class="ftr__h">{ft.platformsTitle}</p>{ft.platforms.map((l) => <a href={l.href}>{l.label}</a>)}</div>
       <div class="ftr__col"><p class="ftr__h">{ft.companyTitle}</p>{ft.company.map((l) => <a href={l.href}>{l.label}</a>)}</div>
-      <div class="ftr__col ftr__col--wide"><p class="ftr__h">{ft.contactsTitle}</p><a href={`mailto:${ct.email}`}>{ct.email}</a><a href={ct.phoneHref}>{ct.phone}</a><span>{ct.hours}</span><span>{c.address}</span></div>
+      <div class="ftr__col ftr__col--wide"><p class="ftr__h">{ft.contactsTitle}</p>{ct.emails.map((e) => <a href={`mailto:${e}`}>{e}</a>)}{ct.phones.map((p) => <a href={p.href}>{p.label}</a>)}<span>{ct.hours}</span><span>{c.address}</span></div>
     </div>
     <div class="ftr__mid">
       <div class="ftr__ask"><p class="ftr__h">{ft.askTitle}</p><div class="ask">{ft.ai.map((a) => <a href={aiHref(a.url)} target="_blank" rel="noopener" data-ask={a.name}>{a.name}</a>)}</div></div>

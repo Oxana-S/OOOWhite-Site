@@ -201,7 +201,7 @@ const gmark = [10, 20, 30, 20, 10];
       <p class="eyebrow" style="margin-bottom:var(--space-3)">{H.request.eyebrow}</p>
       <h2 class="h2">{H.request.title}</h2>
       <p class="lead" style="margin-top:var(--space-3)">{H.request.lead}</p>
-      <div class="direct"><p class="eyebrow">{H.request.direct}</p><a href={ct.phoneHref}>{ct.phone}</a><a href={`mailto:${ct.email}`}>{ct.email}</a></div>
+      <div class="direct"><p class="eyebrow">{H.request.direct}</p>{ct.phones.map((p) => <a href={p.href}>{p.label}</a>)}{ct.emails.map((e) => <a href={`mailto:${e}`}>{e}</a>)}</div>
     </div>
     <div class="c7 rv"><Form kind="request" /></div>
   </div>

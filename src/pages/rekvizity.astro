@@ -9,7 +9,7 @@ const rows = [
   { l: R.fullName, v: c.fullName, m: false }, { l: R.name, v: c.name, m: false },
   { l: R.inn, v: c.inn, m: true }, { l: R.kpp, v: c.kpp, m: true }, { l: R.ogrn, v: c.ogrn, m: true },
   { l: R.address, v: c.address, m: false }, { l: R.director, v: c.director, m: false },
-  { l: R.phone, v: ct.phone, m: false }, { l: R.email, v: c.legalEmail, m: false },
+  { l: R.phone, v: ct.phones.map((p) => p.label).join(', '), m: false }, { l: R.email, v: c.legalEmail, m: false },
 ];
 const all = rows.map((r) => `${r.l}: ${r.v}`).join('\n');
 ---
