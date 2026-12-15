@@ -14,7 +14,10 @@ export type Item = {
   events: Event[];
 };
 export type Subscriber = { email: string; at: string; active: boolean };
-export type User = { login: string; name: string; hash: string; at: string };
+export type User = { login: string; name: string; hash: string; at: string; role?: 'admin' | 'manager' };
+/** роль пользователя; у старых записей без роли — администратор */
+export const roleOf = (u?: User) => (u?.role === 'manager' ? 'manager' : 'admin');
+export const isAdmin = (login: string) => roleOf(load().users.find((u) => u.login === login)) === 'admin';
 type Db = { items: Item[]; subscribers: Subscriber[]; users: User[]; blocked: string[]; log: Event[]; counters: Record<string, Record<string, number>> };
 
 const FILE = () => path.join(DATA_DIR, 'admin.json');

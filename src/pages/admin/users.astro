@@ -3,9 +3,9 @@ import Admin from '../../layouts/Admin.astro';
 import A from '../../data/admin.json';
 import { fmt } from '../../lib/admin';
 import { hash } from '../../lib/auth';
-import { load, logAction, save } from '../../lib/store';
+import { load, logAction, roleOf, save } from '../../lib/store';
 export const prerender = false;
-const T = A.users, me = Astro.locals.user;
+const T = A.users, me = Astro.locals.user, R = A.roles as Record<string, string>;
 let note = '', err = '';
 if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
@@ -15,12 +15,19 @@ if (Astro.request.method === 'POST') {
     if (!login) err = T.login;
     else if (d.users.find((u) => u.login === login)) err = T.exists;
     else if (v('password').length < 10) err = T.short;
-    else { d.users.push({ login, name: v('name'), hash: hash(v('password')), at: new Date().toISOString() }); save(); logAction(me, 'user-add', login); note = T.added; }
+    else { const role = v('role') === 'manager' ? 'manager' : 'admin'; d.users.push({ login, name: v('name'), hash: hash(v('password')), at: new Date().toISOString(), role }); save(); logAction(me, 'user-add', `${login} · ${R[role]}`); note = T.added; }
   } else if (act === 'password') {
     const u = d.users.find((x) => x.login === login);
     if (u && v('password').length >= 10) { u.hash = hash(v('password')); save(); logAction(me, 'user-password', login); note = T.changed; } else err = T.short;
+  } else if (act === 'role') {
+    const u = d.users.find((x) => x.login === login); const role = v('role') === 'manager' ? 'manager' : 'admin';
+    const admins = d.users.filter((x) => roleOf(x) === 'admin');
+    if (u && role === 'manager' && roleOf(u) === 'admin' && admins.length <= 1) err = T.lastAdmin;
+    else if (u) { u.role = role; save(); logAction(me, 'user-role', `${login} · ${R[role]}`); note = T.roleChanged; if (login === me && role === 'manager') return Astro.redirect('/admin/'); }
   } else if (act === 'remove') {
+    const u = d.users.find((x) => x.login === login);
     if (d.users.length <= 1) err = T.last;
+    else if (u && roleOf(u) === 'admin' && d.users.filter((x) => roleOf(x) === 'admin').length <= 1) err = T.lastAdmin;
     else { d.users = d.users.filter((x) => x.login !== login); save(); logAction(me, 'user-remove', login); note = T.removed; if (login === me) return Astro.redirect('/admin/logout/'); }
   }
 }
@@ -30,20 +37,23 @@ const users = load().users;
   <h1>{T.title}</h1>
   {note && <p class="note">{note}</p>}{err && <p class="note note--err">{err}</p>}
   <table>
-    <thead><tr><th>{T.login}</th><th>{T.name}</th><th></th><th></th></tr></thead>
+    <thead><tr><th>{T.login}</th><th>{T.name}</th><th>{T.role}</th><th></th><th></th></tr></thead>
     <tbody>{users.map((u) => <tr>
       <td class="nw">{u.login} {u.login === me && <span class="tag">{T.you}</span>}</td><td>{u.name}<div class="muted">{fmt(u.at)}</div></td>
+      <td><form method="post" class="row"><input type="hidden" name="csrf" value={Astro.locals.csrf} /><input type="hidden" name="act" value="role" /><input type="hidden" name="login" value={u.login} /><select name="role">{Object.entries(R).map(([k, l]) => <option value={k} selected={roleOf(u) === k}>{l}</option>)}</select><button class="btn btn--ghost">{T.setRole}</button></form></td>
       <td><form method="post" class="row"><input type="hidden" name="csrf" value={Astro.locals.csrf} /><input type="hidden" name="act" value="password" /><input type="hidden" name="login" value={u.login} /><input type="password" name="password" placeholder={T.password} minlength="10" required autocomplete="new-password" /><button class="btn btn--ghost">{T.change}</button></form></td>
       <td><form method="post"><input type="hidden" name="csrf" value={Astro.locals.csrf} /><input type="hidden" name="act" value="remove" /><input type="hidden" name="login" value={u.login} /><button class="btn btn--warn">{T.remove}</button></form></td>
     </tr>)}</tbody>
   </table>
   <div class="card" style="margin-top:16px">
     <h2>{T.add}</h2>
+    <p class="muted" style="margin:0 0 12px">{T.roleHint}</p>
     <form method="post" class="row">
       <input type="hidden" name="csrf" value={Astro.locals.csrf} /><input type="hidden" name="act" value="add" />
       <label>{T.login}<input name="login" required pattern="[A-Za-z0-9._-]+" /></label>
       <label>{T.name}<input name="name" /></label>
       <label>{T.password}<input type="password" name="password" minlength="10" required autocomplete="new-password" /></label>
+      <label>{T.role}<select name="role"><option value="manager">{R.manager}</option><option value="admin">{R.admin}</option></select></label>
       <button class="btn">{T.add}</button>
     </form>
   </div>
