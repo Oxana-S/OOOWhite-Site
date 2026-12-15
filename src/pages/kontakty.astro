@@ -1,4 +1,5 @@
 ---
+import { BUILD } from '../lib/ver';
 import Base from '../layouts/Base.astro';
 import Form from '../components/Form.astro';
 import Icon from '../components/Icon.astro';
@@ -48,6 +49,6 @@ const widget = { src: P.widget.src, agent: P.widget.agent, demo: STATIC_DEMO, fa
 </section>
 <Fragment slot="after">
   <script is:inline id="uait-call" type="application/json" set:html={JSON.stringify(widget)} />
-  <script is:inline src="/js/call.js"></script>
+  <script is:inline src={`/js/call.js?v=${BUILD}`}></script>
 </Fragment>
 </Base>

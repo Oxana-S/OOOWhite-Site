@@ -1,4 +1,5 @@
 ---
+import { BUILD } from '../lib/ver';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
@@ -104,15 +105,15 @@ const formTexts = { ...site.forms, nl: ft.newsletter };
   </div>
 </footer>
 <script is:inline id="uait-forms" type="application/json" set:html={JSON.stringify(formTexts)} />
-<script is:inline src="/js/uait.js" defer></script>
-<script is:inline src="/js/site.js" defer></script>
+<script is:inline src={`/js/uait.js?v=${BUILD}`} defer></script>
+<script is:inline src={`/js/site.js?v=${BUILD}`} defer></script>
 <slot name="after" />
 {metrika && <>
   <div class="consent-bar" hidden data-metrika={metrika}>
     <p>{seo.consent.text} <a href={seo.consent.href}>{seo.consent.more}</a></p>
     <div><button class="btn btn--primary btn--sm" data-consent="yes">{seo.consent.accept}</button><button class="btn btn--outline btn--sm" data-consent="no">{seo.consent.decline}</button></div>
   </div>
-  <script is:inline src="/js/metrika.js" defer></script>
+  <script is:inline src={`/js/metrika.js?v=${BUILD}`} defer></script>
 </>}
 </body>
 </html>
