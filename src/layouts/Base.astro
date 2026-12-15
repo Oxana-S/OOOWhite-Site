@@ -26,7 +26,7 @@ const orgLd = {
   name: c.name, legalName: c.fullName, alternateName: ['УАЙТ', 'Лаборатория речевых технологий УАЙТ'], description: site.site.description,
   url: U, logo: ogImage, image: ogImage, email: ct.email, telephone: ct.phone, foundingDate: c.since,
   taxID: c.inn, vatID: c.inn, identifier: [{ '@type': 'PropertyValue', propertyID: 'ОГРН', value: c.ogrn }, { '@type': 'PropertyValue', propertyID: 'КПП', value: c.kpp }],
-  address: { '@type': 'PostalAddress', streetAddress: 'Звёздный б-р, д. 19, стр. 1, офис 304', postalCode: '129085', addressLocality: 'Москва', addressCountry: 'RU' },
+  address: { '@type': 'PostalAddress', streetAddress: c.postal.street, postalCode: c.postal.index, addressLocality: c.postal.city, addressCountry: c.postal.country },
   contactPoint: { '@type': 'ContactPoint', telephone: ct.phone, email: ct.email, contactType: 'customer support', areaServed: 'RU', availableLanguage: 'ru', hoursAvailable: 'Mo-Fr' },
   sameAs: seo.sameAs, brand: seo.brands.map((name) => ({ '@type': 'Brand', name })), knowsAbout: seo.keywords.split(', '),
 };
