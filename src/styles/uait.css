@@ -545,9 +545,9 @@ button { cursor: pointer; }
   .stage__top .display-l { font-size: 30px; }
 }
 
-/* ---------- v7: правая половина платформы — телефон с мобильной версией сайта на всю высоту блока ---------- */
-.phone { align-self: stretch; position: relative; min-height: 420px; }
-.phone__f { position: absolute; top: 0; bottom: 0; left: 50%; margin-left: -150px; max-width: 330px; aspect-ratio: 390 / 844; border: 10px solid var(--ink); border-radius: 46px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -20px rgba(11, 22, 39, .35), 0 0 0 1px rgba(0, 0, 0, .06); transform: rotate(2deg); }
+/* ---------- v7/v9: правая половина платформы — телефон с мобильной версией сайта; у обеих платформ одной высоты, по центру блока ---------- */
+.phone { align-self: stretch; position: relative; min-height: 540px; }
+.phone__f { position: absolute; top: 50%; left: 50%; height: 540px; margin: -270px 0 0 -125px; aspect-ratio: 390 / 844; border: 10px solid var(--ink); border-radius: 46px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -20px rgba(11, 22, 39, .35), 0 0 0 1px rgba(0, 0, 0, .06); transform: rotate(2deg); }
 .stage--db .phone__f { transform: rotate(-2deg); }
 .phone__f img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 @media (max-width: 960px) {
