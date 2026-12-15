@@ -23,7 +23,7 @@ const seo = site.seo, U = site.site.url;
 const ogImage = new URL(seo.ogImage, U).href;
 const orgLd = {
   '@context': 'https://schema.org', '@type': 'Organization', '@id': `${U}/#org`,
-  name: c.name, legalName: c.fullName, alternateName: ['УАЙТ', 'Лаборатория речевых технологий УАЙТ'], description: site.site.description,
+  name: c.name, legalName: c.fullName, alternateName: ['УАЙТ', 'Лаборатория цифровизации языка и речи УАЙТ'], description: site.site.description,
   url: U, logo: ogImage, image: ogImage, email: ct.emails, telephone: ct.phones.map((p) => p.label), foundingDate: c.since,
   taxID: c.inn, vatID: c.inn, identifier: [{ '@type': 'PropertyValue', propertyID: 'ОГРН', value: c.ogrn }, { '@type': 'PropertyValue', propertyID: 'КПП', value: c.kpp }],
   address: { '@type': 'PostalAddress', streetAddress: c.postal.street, postalCode: c.postal.index, addressLocality: c.postal.city, addressCountry: c.postal.country },
@@ -70,11 +70,11 @@ const formTexts = { ...site.forms, nl: ft.newsletter };
   <div class="wrap">
     <Logo />
     <nav class="nav" aria-label={ui.navAria}>{nav.items.map((l) => <a href={l.href} aria-current={l.key === cur ? 'page' : undefined}>{l.label}</a>)}</nav>
-    <a class="btn btn--light btn--sm hdr__cta" href={nav.cta.href}>{nav.cta.label}</a>
+    <a class="btn btn--light btn--sm hdr__cta" href={nav.cta.href} target="_blank" rel="noopener">{nav.cta.label}</a>
     <button class="hdr__menu" aria-label={ui.menu} aria-expanded="false"><Icon name="menu" /></button>
   </div>
 </header>
-<div class="mnav">{nav.items.map((l) => <a href={l.href}>{l.label}</a>)}{ct.phones.map((p) => <a class="hdr__phone" href={p.href}>{p.label}</a>)}<a class="btn btn--light" href={nav.mobileCta.href}>{nav.mobileCta.label}</a></div>
+<div class="mnav">{nav.items.map((l) => <a href={l.href}>{l.label}</a>)}{ct.phones.map((p) => <a class="hdr__phone" href={p.href}>{p.label}</a>)}<a class="btn btn--light" href={nav.mobileCta.href} target="_blank" rel="noopener">{nav.mobileCta.label}</a></div>
 
 <main><slot /></main>
 
@@ -82,7 +82,7 @@ const formTexts = { ...site.forms, nl: ft.newsletter };
   <div class="wrap">
     <div class="ftr__call">
       <p class="display-l">{ft.callTitle} <span class="muted-n">{ft.callMuted}</span></p>
-      <a class="btn btn--db" href={ft.callButton.href}><Icon name="phone" size={18} />{ft.callButton.label}</a>
+      <a class="btn btn--db" href={ft.callButton.href} target="_blank" rel="noopener"><Icon name="phone" size={18} />{ft.callButton.label}</a>
     </div>
     <div class="ftr__cols">
       <div class="ftr__about"><Logo /><p>{ft.about}</p></div>

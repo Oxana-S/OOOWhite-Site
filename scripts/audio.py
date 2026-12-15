@@ -6,8 +6,8 @@
   python3 scripts/audio.py --only hero
 
 Что делает:
-  1. Озвучивает тексты из src/data/site.json (заголовок — 3 голоса, «Одно слово — два смысла» — 6 фраз,
-     «Что мы умеем» — 8 примеров) и кладёт mp3 в public/audio/{hero,stress,tech}/.
+  1. Озвучивает заголовок главной тремя голосами (src/data/site.json → home.hero) и кладёт mp3 в public/audio/hero/.
+     Блоки home.duel и home.tech озвучиваются, только если они есть в site.json.
   2. Для заголовка считает время начала каждого слова (Whisper) → data-timings.
   3. Записывает пути, тайминги и длительности обратно в site.json.
 Ударение в тексте (у`чим) передаётся в Golosar TTS знаком U+0301.
@@ -79,11 +79,11 @@ jobs = []  # (группа, объект, текст, голоса, файл)
 if ONLY in (None, 'hero'):
     for i, v in enumerate(H['hero']['voices']):
         jobs.append(('hero', v, H['hero'].get('ttsText', H['hero']['title']), [v['tts']], f'audio/hero/{v["code"]}.mp3'))
-if ONLY in (None, 'stress'):
+if ONLY in (None, 'stress') and 'duel' in H:
     for p in H['duel']['pairs']:
         for j, s in enumerate(p['sides']):
             jobs.append(('stress', s, f"{s['ctx']} {s['word']}.", [H['duel']['tts']], f"audio/stress/{p['key']}{j + 1}.mp3"))
-if ONLY in (None, 'tech'):
+if ONLY in (None, 'tech') and 'tech' in H:
     for i, t in enumerate(H['tech']['items']):
         vs = t['tts'] if isinstance(t['tts'], list) else [t['tts']]
         text = t.get('say') or (f"{t['title']}. {t['text']}." if len(vs) == 1 else t['title'] + '.')

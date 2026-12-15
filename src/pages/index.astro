@@ -2,20 +2,16 @@
 import Base from '../layouts/Base.astro';
 import Head from '../components/Head.astro';
 import Rows from '../components/Rows.astro';
-import NewsList from '../components/NewsList.astro';
-import Ch from '../components/Ch.astro';
 import Player from '../components/Player.astro';
 import Form from '../components/Form.astro';
 import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
-import { getCollection } from 'astro:content';
 import { plain, stress, words, STATIC_DEMO } from '../lib/text';
 
-const H = site.home, hero = H.hero, ct = site.contacts, pl = H.platforms, gl = pl.golosar, db = pl.dobroslov;
-const news = (await getCollection('news')).sort((a, b) => +b.data.date - +a.data.date).slice(0, H.news.count)
-  .map((n) => ({ href: `/novosti/${n.id}/`, date: n.data.dateLabel, title: n.data.title, summary: n.data.summary }));
+const H = site.home, hero = H.hero, ct = site.contacts, pl = H.platforms, gl = pl.golosar, db = pl.dobroslov, B = H.business, T = H.trust;
+const ext = (x: { external?: boolean }) => (x.external ? { target: '_blank', rel: 'noopener' } : {});
 
-// дорожка «Как мы растём»: 120 полос, промежуток 2015–2025 — пустые
+// дорожка «Как мы растём»: 120 полос, промежуток между 2014 и 2025 — пустые
 const track = Array.from({ length: 120 }, (_, i) => {
   if (i > 8 && i < 31) return null;
   const h = Math.round(16 + 84 * Math.abs(Math.sin(i * 0.37) * Math.cos(i * 0.13 + 1)));
@@ -26,7 +22,7 @@ const gmark = [10, 20, 30, 20, 10];
 ---
 <Base title={undefined}>
 
-<!-- 1. Говорящий заголовок -->
+<!-- 1. Кто мы: говорящий заголовок -->
 <section class="night hero" data-speak>
   <span class="glow glow--blue" aria-hidden="true"></span><span class="glow glow--gl" aria-hidden="true"></span>
   <div class="wrap">
@@ -34,12 +30,14 @@ const gmark = [10, 20, 30, 20, 10];
       <div class="hero__text">
         <p class="eyebrow">{hero.eyebrow}</p>
         <h1 class="display-xl speak" aria-label={plain(hero.title).replace(/‑/g, '-')} set:html={words(hero.title)} />
+        <p class="lead hero__who">{hero.who}</p>
         <div class="hero__ctl">
           <button class="play" data-speak-play><span class="play__i"><Icon name="play" /></span><span data-speak-label data-play={hero.play} data-stop={hero.stop}>{hero.play}</span></button>
-          <div class="voices" role="group" aria-label={hero.voicesAria}>{hero.voices.map((v, i) => (
-            <button class="voice" aria-pressed={i === 0 ? 'true' : 'false'} data-voice={v.code} data-src={v.src} data-timings={v.timings.length ? JSON.stringify(v.timings) : ''} data-rate={v.rate} data-pitch={v.pitch} set:html={stress(v.name)} />
-          ))}</div>
+          <a class="btn btn--db" href={hero.call.href} {...ext(hero.call)}><Icon name="phone" size={18} />{hero.call.label}</a>
         </div>
+        <div class="voices" role="group" aria-label={hero.voicesAria}>{hero.voices.map((v, i) => (
+          <button class="voice" aria-pressed={i === 0 ? 'true' : 'false'} data-voice={v.code} data-src={v.src} data-timings={v.timings.length ? JSON.stringify(v.timings) : ''} data-rate={v.rate} data-pitch={v.pitch} set:html={stress(v.name)} />
+        ))}</div>
         <p class="hero__note small">{hero.note}</p>
         {!STATIC_DEMO && <form class="own" data-own data-endpoint={hero.own.endpoint} data-busy={hero.own.busy}><input maxlength={hero.own.max} placeholder={hero.own.placeholder} aria-label={hero.own.aria}><button class="btn btn--outline-light">{hero.own.button}</button></form>}
       </div>
@@ -49,38 +47,7 @@ const gmark = [10, 20, 30, 20, 10];
   </div>
 </section>
 
-<!-- 2. Одно слово — два смысла -->
-<section class="sec" data-duel>
-  <div class="wrap">
-    <Head eyebrow={H.duel.eyebrow} title={H.duel.title} lead={H.duel.lead} />
-    <div class="pairs rv" role="tablist">{H.duel.pairs.map((p) => (
-      <button class="pair" role="tab" data-pair={p.key} set:html={`${stress(p.sides[0].word)} · ${stress(p.sides[1].word)}`} />
-    ))}</div>
-    <div class="duel rv">{H.duel.pairs.map((p) => p.sides.map((s) => (
-      <button class="duel__side" data-pair={p.key} data-src={s.src} data-text={`${s.ctx} ${plain(s.word)}.`} hidden>
-        <span class="duel__ctx">«{s.ctx} …»</span>
-        <span class="duel__word" set:html={stress(s.word)} />
-        <span class="duel__foot"><span class="ibtn" data-tip={site.ui.listen} aria-hidden="true"><Icon name="play" /></span><span class="wave" data-bars="30" data-seed={plain(s.word).length + s.ctx.length} data-min="5" data-max="9"></span><span class="duel__mean">{s.mean}</span></span>
-      </button>
-    )))}</div>
-  </div>
-</section>
-
-<!-- 3. О компании -->
-<section id="about" class="sec sec--alt">
-  <div class="wrap">
-    <Head eyebrow={H.about.eyebrow} title={H.about.title} lead={H.about.lead} />
-    <div class="g12 rv">
-      <div class="c7"><Rows items={H.about.points.map((p) => ({ title: p }))} /></div>
-      <div class="c5 about__aside">
-        <p class="about__quote">{H.about.quote}</p>
-        <a class="link" href={H.about.link.href}>{H.about.link.label} <Icon name="arrow" /></a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 4. Golosar TTS -->
+<!-- 2. Доказательство: модель и три записи -->
 <section id="tech" class="sec sec--night night">
   <span class="glow glow--blue" aria-hidden="true"></span>
   <div class="wrap">
@@ -104,26 +71,7 @@ const gmark = [10, 20, 30, 20, 10];
   </div>
 </section>
 
-<!-- 5. Что мы умеем -->
-<section class="sec">
-  <div class="wrap">
-    <Head eyebrow={H.tech.eyebrow} title={H.tech.title} lead={H.tech.lead} />
-    <ol class="rv">{H.tech.items.map((t, i) => <Ch i={i} title={t.title} text={t.text} tone={t.tone} src={t.src} ba={(t as { ba?: string[] }).ba} />)}</ol>
-  </div>
-</section>
-
-<!-- 6. Как мы растём -->
-<section class="sec sec--alt" data-track>
-  <div class="wrap">
-    <Head eyebrow={H.timeline.eyebrow} title={H.timeline.title} lead={H.timeline.lead} />
-    <div class="tl">
-      <div class="track" aria-hidden="true">{track.map((b) => b ? <i style={`height:${b.h}px;--w:${b.w}%`}></i> : <i class="gap"></i>)}<span class="track__head"></span><span class="track__gap" style={`left:${pct(12)}`}>{H.timeline.gap}</span></div>
-      <div class="events">{H.timeline.items.map((e) => <div class="ev" data-at={e.at} style={`left:${pct(e.at)}`}><b>{e.date}</b><span>{e.text}</span></div>)}</div>
-    </div>
-  </div>
-</section>
-
-<!-- 7. Платформы -->
+<!-- 3. Платформы -->
 <section id="platforms" class="sec">
   <div class="wrap">
     <Head eyebrow={pl.eyebrow} title={pl.title} lead={pl.lead} />
@@ -134,9 +82,10 @@ const gmark = [10, 20, 30, 20, 10];
           <p class="lead">{gl.lead}</p>
           {gl.dirs.map((d) => (
             <div class="dir"><div><b>{d.name}</b><small>{d.text}</small></div><span class={`tag tag--${d.status}`}>{pl.statuses[d.status as 'live' | 'test' | 'soon']}</span>
-              {d.href ? <a class="ibtn" href={d.href} data-tip={d.domain} aria-label={d.domain}><Icon name="arrow" /></a> : <span class="ibtn off" aria-hidden="true"></span>}</div>
+              <a class="ibtn" href={d.href} data-tip={d.domain} aria-label={d.domain}><Icon name="arrow" /></a></div>
           ))}
-          <div class="stage__cta"><a class="btn btn--gl" href={gl.cta.href}>{gl.cta.label}</a><a class="link" href={gl.video.src} target="_blank" rel="noopener">{gl.video.label} <Icon name="play" size={14} /></a></div>
+          <div class="dir"><div><b>{gl.dev.title}</b><small>{gl.dev.text}</small></div><span class="tag tag--soon">{pl.statuses.soon}</span><span class="ibtn off" aria-hidden="true"></span></div>
+          <div class="stage__cta"><a class="btn btn--gl" href={gl.cta.href}>{gl.cta.label}</a><button type="button" class="link" data-video={gl.video.src}>{gl.video.label} <Icon name="play" size={14} /></button></div>
         </div>
         <div class="phone"><div class="phone__f"><img src={gl.shot.src} alt={gl.shot.alt} loading="lazy" /></div></div>
       </div>
@@ -147,7 +96,7 @@ const gmark = [10, 20, 30, 20, 10];
           <div class="stage__top"><span class="mark" aria-hidden="true"><Icon name="head" /></span><div><h3 class="display-l">{db.name}</h3><p class="stage__sub">{db.sub}</p></div></div>
           <p class="lead">{db.lead}</p>
           <div class="chips">{db.audiences.map((a) => <span class="chip">{a}</span>)}</div>
-          <div class="talk"><span class="mark" aria-hidden="true"><Icon name="head" /></span><div><b>{db.talk.title}</b><span>{db.talk.sub}</span></div><a class="btn btn--db btn--sm" href={db.talk.href}>{db.talk.button}</a></div>
+          <div class="talk"><span class="mark" aria-hidden="true"><Icon name="head" /></span><div><b>{db.talk.title}</b><span>{db.talk.sub}</span></div><a class="btn btn--db btn--sm" href={db.talk.href} {...ext(db.talk)}>{db.talk.button}</a></div>
           <div class="stage__cta"><a class="btn btn--db" href={db.cta.href}>{db.cta.label}</a></div>
         </div>
         <div class="phone"><div class="phone__f"><img src={db.shot.src} alt={db.shot.alt} loading="lazy" /></div></div>
@@ -156,45 +105,49 @@ const gmark = [10, 20, 30, 20, 10];
   </div>
 </section>
 
-<!-- 8. Партнёрам -->
-<section id="partners" class="sec sec--alt">
+<!-- 4. Для бизнеса -->
+<section id="business" class="sec sec--alt">
   <div class="wrap">
-    <Head eyebrow={H.partners.eyebrow} title={H.partners.title} lead={H.partners.lead} />
-    <div class="g12 rv"><div class="c8"><Rows items={H.partners.items} /></div><div class="c4" style="align-self:end"><a class="btn btn--primary" href={H.partners.button.href}>{H.partners.button.label} <Icon name="arrow" /></a></div></div>
-  </div>
-</section>
-
-<!-- 9. Данные -->
-<section class="sec">
-  <div class="wrap">
-    <Head eyebrow={H.security.eyebrow} title={H.security.title} lead={H.security.lead} />
-    <div class="g12 rv"><div class="c8"><Rows items={H.security.items} /></div></div>
-  </div>
-</section>
-
-<!-- 10. Новости -->
-<section class="sec sec--alt">
-  <div class="wrap">
-    <Head eyebrow={H.news.eyebrow} title={H.news.title} lead={H.news.lead} />
-    <div class="rv"><NewsList items={news} /></div>
-    <div style="margin-top:var(--space-4)" class="rv"><a class="btn btn--outline" href="/novosti/">{H.news.all} <Icon name="arrow" /></a></div>
-  </div>
-</section>
-
-<!-- 11. Школа -->
-<section class="sec">
-  <div class="wrap">
-    <div class="night school rv">
-      <span class="glow glow--blue" aria-hidden="true"></span><span class="glow glow--gl" aria-hidden="true" style="right:-160px;top:auto;bottom:-260px"></span>
-      <div class="g12">
-        <div class="c5"><p class="eyebrow" style="margin-bottom:var(--space-3)">{H.school.eyebrow}</p><h2 class="h2">{H.school.title}</h2><p class="lead" style="margin-top:var(--space-3)">{H.school.lead}</p><a class="btn btn--light school__btn" href={H.school.button.href}>{H.school.button.label} <Icon name="arrow" /></a></div>
-        <div class="c7"><Rows items={H.school.items} /></div>
+    <Head eyebrow={B.eyebrow} title={B.title} lead={B.lead} />
+    <div class="g12 rv">
+      <div class="c7"><Rows items={B.items} /></div>
+      <div class="c5">
+        <p class="eyebrow" style="margin-bottom:var(--space-3)">{B.howTitle}</p>
+        <Rows items={B.how} />
+        <a class="btn btn--primary" style="margin-top:var(--space-4)" href={B.button.href}>{B.button.label} <Icon name="arrow" /></a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 12. Заявка -->
+<!-- 5. Доверие: команда, пилоты, статус, путь -->
+<section id="trust" class="sec">
+  <div class="wrap">
+    <Head eyebrow={T.eyebrow} title={T.title} lead={T.lead} />
+    <div class="g12 rv">
+      <div class="c5">
+        <p class="eyebrow" style="margin-bottom:var(--space-3)">{T.teamTitle}</p>
+        <Rows items={T.team} />
+      </div>
+      <div class="c7">
+        <p class="eyebrow" style="margin-bottom:var(--space-3)">{T.pilotsTitle}</p>
+        <div class="news">{T.pilots.map((p) => (
+          <a class="news__it" href={p.href} target="_blank" rel="noopener"><span class="news__date">{T.pilotTag}</span><div><h3 class="h3">{p.title}</h3><p>{p.text}</p></div><span class="ibtn" aria-hidden="true"><Icon name="ext" /></span></a>
+        ))}</div>
+      </div>
+    </div>
+    <div class="badges trust__badges rv">{T.badges.map((b) => b.href
+      ? <a class="badge" href={b.href}><Icon name={b.icon} /><div><b>{b.title}</b><span>{b.sub}</span></div></a>
+      : <div class="badge"><Icon name={b.icon} /><div><b>{b.title}</b><span>{b.sub}</span></div></div>)}</div>
+    <p class="eyebrow trust__tlh">{T.timelineTitle}</p>
+    <div class="tl" data-track>
+      <div class="track" aria-hidden="true">{track.map((b) => b ? <i style={`height:${b.h}px;--w:${b.w}%`}></i> : <i class="gap"></i>)}<span class="track__head"></span>{H.timeline.gap && <span class="track__gap" style={`left:${pct(12)}`}>{H.timeline.gap}</span>}</div>
+      <div class="events">{H.timeline.items.map((e) => <div class="ev" data-at={e.at} style={`left:${pct(e.at)}`}><b>{e.date}</b><span>{e.text}</span></div>)}</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Контакты -->
 <section id="request" class="sec sec--alt">
   <div class="wrap g12">
     <div class="c5 rv">
@@ -206,4 +159,6 @@ const gmark = [10, 20, 30, 20, 10];
     <div class="c7 rv"><Form kind="request" /></div>
   </div>
 </section>
+
+<dialog class="vbox" aria-label={gl.video.label}><button type="button" class="ibtn vbox__x" aria-label={gl.video.close} data-tip={gl.video.close}>×</button><video controls playsinline preload="none"></video></dialog>
 </Base>

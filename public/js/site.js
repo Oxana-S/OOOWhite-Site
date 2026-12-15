@@ -29,3 +29,16 @@
     });
   });
 })();
+/* Видео на той же странице: кнопка [data-video] открывает окно с плеером */
+(function () {
+  'use strict';
+  var box = document.querySelector('.vbox'); if (!box || !box.showModal) return;
+  var v = box.querySelector('video');
+  function close() { v.pause(); box.close(); }
+  [].forEach.call(document.querySelectorAll('[data-video]'), function (b) {
+    b.addEventListener('click', function () { if (v.getAttribute('src') !== b.dataset.video) v.src = b.dataset.video; box.showModal(); v.play().catch(function () {}); });
+  });
+  box.querySelector('.vbox__x').addEventListener('click', close);
+  box.addEventListener('click', function (e) { if (e.target === box) close(); });
+  box.addEventListener('close', function () { v.pause(); });
+})();

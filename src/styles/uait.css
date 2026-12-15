@@ -569,3 +569,21 @@ button { cursor: pointer; }
 .consent-bar p { flex: 1 1 320px; }
 .consent-bar a { color: var(--accent); text-decoration: underline; }
 .consent-bar > div { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+
+/* ---------- v14: главная из шести блоков ---------- */
+.hero__who { margin-top: var(--space-3); max-width: 560px; color: rgba(255, 255, 255, .78); }
+.hero__ctl { flex-wrap: wrap; }
+.hero .voices { margin-top: var(--space-3); }
+.trust__badges { margin-top: var(--space-6); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+.trust__badges .badge { color: var(--ink); background: var(--paper-alt); border-color: transparent; }
+.trust__badges .badge span { color: var(--ink-muted); }
+.trust__tlh { margin: var(--space-6) 0 var(--space-3); }
+button.link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+/* окно с видео поверх страницы */
+.vbox { width: min(1100px, 94vw); padding: 0; border: 0; border-radius: var(--radius-m); background: #000; overflow: visible; }
+.vbox::backdrop { background: rgba(11, 22, 39, .82); }
+.vbox video { display: block; width: 100%; border-radius: var(--radius-m); }
+.vbox__x { position: absolute; top: -48px; right: 0; background: #fff; color: var(--ink); font-size: 22px; line-height: 1; }
+@media (max-width: 960px) { .trust__badges { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .hero__ctl > .play, .hero__ctl > .btn { width: 100%; justify-content: center; } }
+@media (max-width: 560px) { .trust__badges { grid-template-columns: 1fr; } }
