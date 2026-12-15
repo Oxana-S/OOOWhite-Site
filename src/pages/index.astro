@@ -11,7 +11,8 @@ const { hero, about, timeline, core, tech, platforms: pl, partners, security, sc
 const G = pl.golosar, D = pl.dobroslov;
 
 // Высоты полос волны на первом экране (рисунок, не данные)
-const bars = [18, 34, 52, 40, 70, 96, 62, 120, 84, 150, 110, 176, 132, 96, 158, 120, 80, 136, 100, 64, 112, 76, 48, 88, 56, 36, 60, 30, 22, 14];
+const bars = [40, 70, 96, 80, 130, 170, 120, 210, 150, 240, 190, 270, 220, 170, 250, 200, 140, 230, 170, 120, 190, 130, 90, 150, 100, 70, 110, 60, 46, 30];
+const eqBars = bars.map((h, i) => ({ h, t: (1.1 + ((i * 37) % 9) / 10).toFixed(2), d: ((i * 0.23) % 2).toFixed(2), o: (0.45 + 0.55 * h / 270).toFixed(2) }));
 // Волна плеера: одинаковая на сервере и в браузере
 const waveBars = (seed: number, n = 56) => {
   let x = seed * 9301 + 49297;
@@ -20,26 +21,26 @@ const waveBars = (seed: number, n = 56) => {
 ---
 <Base>
   <section class="hero">
+    <span class="glow glow--a" aria-hidden="true"></span><span class="glow glow--b" aria-hidden="true"></span><span class="glow glow--c" aria-hidden="true"></span>
     <div class="wrap">
       <div class="hero__text">
-        <span class="eyebrow">{hero.eyebrow}</span>
-        <h1 class="h1">{hero.title}</h1>
-        <p class="hero__lead">{hero.lead}</p>
-        <div class="hero__btns">
+        <span class="eyebrow fade-up" style="--dl: 0ms">{hero.eyebrow}</span>
+        <h1 class="h1 words" aria-label={hero.title}>{hero.title.split(' ').map((w, i) => <><span class="w" style={`--i:${i}`} aria-hidden="true">{w}</span>{' '}</>)}</h1>
+        <p class="hero__lead fade-up" style="--dl: 650ms">{hero.lead}</p>
+        <div class="hero__btns fade-up" style="--dl: 800ms">
           <a href={hero.primary.href} class="btn btn--primary">{hero.primary.label}</a>
           <a href={hero.secondary.href} class="btn btn--ghost">{hero.secondary.label}</a>
         </div>
-        <div class="hero__badges">{hero.badges.map((b) => <span><Icon name="check" size={18} />{b}</span>)}</div>
+        <div class="hero__badges fade-up" style="--dl: 950ms">{hero.badges.map((b) => <span><Icon name="check" size={18} />{b}</span>)}</div>
       </div>
-      <div class="hero__wave" aria-hidden="true">
-        {bars.map((b, i) => <i style={`height:${b}px;opacity:${(0.25 + 0.6 * b / 176).toFixed(2)};animation-delay:-${((i * 0.17) % 2.8).toFixed(2)}s`}></i>)}
+      <div class="eq fade-up" style="--dl: 300ms" aria-hidden="true">
+        {eqBars.map((b) => <i style={`height:${b.h}px;--t:${b.t}s;--d:-${b.d}s;opacity:${b.o}`}></i>)}
       </div>
     </div>
-  </section>
-
-  <section class="nums">
-    <div class="wrap grid">
-      {site.numbers.map((n) => <div class="num"><b>{n.value}</b><span>{n.label}</span></div>)}
+    <div class="nums">
+      <div class="wrap grid">
+        {site.numbers.map((n) => <div class="num"><b data-count={n.value}>{n.value}</b><span>{n.label}</span></div>)}
+      </div>
     </div>
   </section>
 
@@ -56,10 +57,10 @@ const waveBars = (seed: number, n = 56) => {
   <section class="sec" style="padding-top: 0">
     <div class="wrap">
       <Head eyebrow={timeline.eyebrow} title={timeline.title} />
-      <div class="tl">
+      <div class="tl js-tl">
         <div class="tl__line" aria-hidden="true"></div>
         <ol class="tl__items" style="list-style: none; margin: 0; padding: 0">
-          {timeline.items.map((t) => <li class="tl__item"><span class="tl__dot" aria-hidden="true"></span><span class="tl__date">{t.date}</span><span class="tl__text">{t.text}</span></li>)}
+          {timeline.items.map((t, i) => <li class="tl__item"><span class="tl__dot" style={`--i:${i}`} aria-hidden="true"></span><span class="tl__date">{t.date}</span><span class="tl__text">{t.text}</span></li>)}
         </ol>
       </div>
     </div>
@@ -67,7 +68,7 @@ const waveBars = (seed: number, n = 56) => {
 
   <section id="tech" class="core">
     <div class="wrap">
-      <Head eyebrow={core.eyebrow} title={core.title} lead={core.lead} />
+      <Head eyebrow={core.eyebrow} title={core.title} lead={core.lead} split />
       <div class="core__row">
         <div class="core__left">
           <ul class="checklist">{core.features.map((f) => <li><Icon name="check" size={20} /><span>{f}</span></li>)}</ul>
@@ -75,7 +76,7 @@ const waveBars = (seed: number, n = 56) => {
             <div class="diagram__root"><Icon name="wave" size={22} />{core.diagram.root}</div>
             <div class="diagram__v"></div><div class="diagram__h"></div>
             <div class="diagram__legs"><div class="diagram__v"></div><div class="diagram__v"></div></div>
-            <div class="diagram__kids">{core.diagram.children.map((k) => <div class="diagram__kid"><b>{k.title}</b><span>{k.sub}</span></div>)}</div>
+            <div class="diagram__kids">{core.diagram.children.map((k, i) => <div class={`diagram__kid diagram__kid--${i === 0 ? "gl" : "db"}`}><b>{k.title}</b><span>{k.sub}</span></div>)}</div>
           </div>
         </div>
         <div class="core__right">
@@ -97,6 +98,10 @@ const waveBars = (seed: number, n = 56) => {
     </div>
   </section>
 
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">{[0, 1].map(() => <div style="display: flex">{tech.items.map((t) => <span class="marquee__item">{t.title}</span>)}</div>)}</div>
+  </div>
+
   <section class="sec">
     <div class="wrap">
       <Head eyebrow={tech.eyebrow} title={tech.title} />
@@ -110,9 +115,9 @@ const waveBars = (seed: number, n = 56) => {
     <div class="wrap">
       <Head eyebrow={pl.eyebrow} title={pl.title} />
 
-      <article class="plat">
+      <article class="plat plat--gl">
         <div class="plat__head">
-          <div><h3 class="plat__name">{G.name}</h3><p class="plat__sub">{G.sub}</p></div>
+          <div class="plat__title"><span class="plat__mark"><Icon name="wave" size={26} /></span><div><h3 class="plat__name">{G.name}</h3><p class="plat__sub">{G.sub}</p></div></div>
           <a href={site.links.golosar} class="btn btn--ghost" target="_blank" rel="noopener">{G.link} →</a>
         </div>
         <div class="plat__row">
@@ -148,9 +153,9 @@ const waveBars = (seed: number, n = 56) => {
         </div>
       </article>
 
-      <article class="plat">
+      <article class="plat plat--db">
         <div class="plat__head">
-          <div><h3 class="plat__name">{D.name}</h3><p class="plat__sub">{D.sub}</p></div>
+          <div class="plat__title"><span class="plat__mark"><Icon name="head" size={26} /></span><div><h3 class="plat__name">{D.name}</h3><p class="plat__sub">{D.sub}</p></div></div>
           <a href={site.links.dobroslov} class="btn btn--ghost" target="_blank" rel="noopener">{D.link} →</a>
         </div>
         <div class="plat__row plat__row--center">
@@ -232,8 +237,8 @@ const waveBars = (seed: number, n = 56) => {
     const paint = () => { const p = audio.duration ? audio.currentTime / audio.duration : 0; bars.forEach((b, i) => b.classList.toggle('on', i / bars.length < p)); time.textContent = fmt(audio.currentTime || 0); };
     audio.addEventListener('loadedmetadata', () => { time.textContent = fmt(audio.duration); });
     audio.addEventListener('timeupdate', paint);
-    audio.addEventListener('play', () => { ip.hidden = true; ipa.hidden = false; });
-    audio.addEventListener('pause', () => { ip.hidden = false; ipa.hidden = true; });
+    audio.addEventListener('play', () => { ip.hidden = true; ipa.hidden = false; el.classList.add('playing'); });
+    audio.addEventListener('pause', () => { ip.hidden = false; ipa.hidden = true; el.classList.remove('playing'); });
     audio.addEventListener('ended', () => { audio.currentTime = 0; paint(); });
     btn.addEventListener('click', () => { if (audio.paused) { all.forEach((a) => a !== audio && a.pause()); audio.play(); } else audio.pause(); });
     el.querySelector('.wave')!.addEventListener('click', (e) => {

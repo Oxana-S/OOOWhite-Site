@@ -3,7 +3,10 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
+import '@fontsource/unbounded/500.css';
+import '@fontsource/unbounded/700.css';
 import '../styles/global.css';
+import '../styles/design.css';
 import site from '../data/site.json';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
@@ -127,6 +130,33 @@ const orgLd = {
     </div>
   </footer>
 
+  <script>
+    // Плавное появление блоков при прокрутке, отсчёт цифр, линия «Наш путь»
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still && 'IntersectionObserver' in window) {
+      const sel = '.sec .head, .sec .card, .plat, .sitem, .mission, .checklist li, .step, .soon, .sample, .diagram, .nlist article, .req, .doclink, .form';
+      const els = [...document.querySelectorAll<HTMLElement>(sel)];
+      els.forEach((el) => {
+        el.classList.add('rv');
+        const sibs = el.parentElement ? [...el.parentElement.children].filter((c) => c.matches(sel)) : [];
+        el.style.setProperty('--sd', `${Math.min(sibs.indexOf(el), 6) * 90}ms`);
+      });
+      const io = new IntersectionObserver((list) => list.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in'); io.unobserve(e.target);
+        const b = e.target as HTMLElement;
+        if (b.dataset.count) {
+          const end = parseInt(b.dataset.count, 10), from = end > 1000 ? end - 40 : 0, t0 = performance.now();
+          const step = (t: number) => { const p = Math.min(1, (t - t0) / 1400); b.textContent = String(Math.round(from + (end - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
+          requestAnimationFrame(step);
+        }
+      }), { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+      els.forEach((el) => io.observe(el));
+      document.querySelectorAll('[data-count], .js-tl').forEach((el) => io.observe(el));
+    } else {
+      document.querySelectorAll('.js-tl').forEach((el) => el.classList.add('in'));
+    }
+  </script>
   <script>
     // Меню на телефоне
     const burger = document.querySelector<HTMLButtonElement>('.js-burger');
