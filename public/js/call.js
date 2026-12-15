@@ -1,7 +1,7 @@
 /* ООО «УАЙТ» — звонок ИИ-администратору на странице «Контакты».
    uait.js вызывает window.UAIT_CALL(el) вместо имитации.
    Настройки (#uait-call): src — скрипт виджета Доброслова, agent — код ИИ-сотрудника «Администратор УАЙТ»,
-   demo — витрина без сервера (GitHub Pages): вместо звонка переход к форме. */
+   fallback — куда вести, пока виджета нет: демо-звонок Доброслова (site.json → nav.cta.href), в новой вкладке. */
 (function () {
   'use strict';
   var cfg = JSON.parse(document.getElementById('uait-call').textContent);
@@ -20,7 +20,7 @@
   }
   window.UAIT_CALL = function (el) {
     var T = JSON.parse(el.dataset.texts);
-    if (cfg.demo || !cfg.src) { toForm(); return; }
+    if (!cfg.src) { window.open(cfg.fallback, '_blank', 'noopener'); return; }
     if (el.classList.contains('is-live')) { if (window.DobroslovWidget && window.DobroslovWidget.stop) window.DobroslovWidget.stop(); set(el); return; }
     set(el, T.connecting, '', true);
     var mic = navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? navigator.mediaDevices.getUserMedia({ audio: true }) : Promise.reject();
