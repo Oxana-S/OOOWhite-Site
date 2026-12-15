@@ -20,79 +20,89 @@ const waveBars = (seed: number, n = 56) => {
 };
 ---
 <Base>
+  <!-- 1. Первый экран -->
   <section class="hero">
     <span class="glow glow--a" aria-hidden="true"></span><span class="glow glow--b" aria-hidden="true"></span><span class="glow glow--c" aria-hidden="true"></span>
-    <div class="wrap">
+    <div class="wrap g12 hero__grid">
       <div class="hero__text">
         <span class="eyebrow fade-up" style="--dl: 0ms">{hero.eyebrow}</span>
         <h1 class="h1 words" aria-label={hero.title}>{hero.title.split(' ').map((w, i) => <><span class="w" style={`--i:${i}`} aria-hidden="true">{w}</span>{' '}</>)}</h1>
         <p class="hero__lead fade-up" style="--dl: 650ms">{hero.lead}</p>
-        <div class="hero__btns fade-up" style="--dl: 800ms">
-          <a href={hero.primary.href} class="btn btn--primary">{hero.primary.label}</a>
-          <a href={hero.secondary.href} class="btn btn--ghost">{hero.secondary.label}</a>
+        <div class="btns fade-up" style="--dl: 800ms">
+          <a href={hero.primary.href} class="btn btn--light">{hero.primary.label}<Icon name="arrow" size={18} /></a>
+          <a href={hero.secondary.href} class="btn btn--outline-light">{hero.secondary.label}</a>
         </div>
-        <div class="hero__badges fade-up" style="--dl: 950ms">{hero.badges.map((b) => <span><Icon name="check" size={18} />{b}</span>)}</div>
       </div>
-      <div class="eq fade-up" style="--dl: 300ms" aria-hidden="true">
+      <div class="hero__eq eq fade-up" style="--dl: 300ms" aria-hidden="true">
         {eqBars.map((b) => <i style={`height:${b.h}px;--t:${b.t}s;--d:-${b.d}s;opacity:${b.o}`}></i>)}
       </div>
     </div>
-    <div class="nums">
-      <div class="wrap grid">
-        {site.numbers.map((n) => <div class="num"><b data-count={n.value}>{n.value}</b><span>{n.label}</span></div>)}
-      </div>
+    <div class="wrap g12 hero__nums">
+      {site.numbers.map((n) => <div class="num"><b data-count={n.value}>{n.value}</b><span>{n.label}</span></div>)}
     </div>
   </section>
 
+  <!-- 2. О компании -->
   <section id="about" class="sec">
     <div class="wrap">
-      <Head eyebrow={about.eyebrow} title={about.title} />
-      <div class="about">
-        <ul class="checklist">{about.points.map((p) => <li><Icon name="check" size={22} /><span>{p}</span></li>)}</ul>
-        <div class="mission"><span class="eyebrow">{about.missionLabel}</span><p>{about.mission}</p></div>
+      <Head eyebrow={about.eyebrow} title={about.title} lead={about.lead} />
+      <div class="g12 about2">
+        <div class="panel about2__facts">
+          {about.points.map((p, i) => <div class="fact"><span class="fact__n">{String(i + 1).padStart(2, '0')}</span><span class="fact__t">{p}</span></div>)}
+        </div>
+        <div class="panel panel--dark about2__mission">
+          <span class="eyebrow">{about.missionLabel}</span>
+          <p class="mission__text">{about.mission}</p>
+          <div class="mini-eq" aria-hidden="true">{eqBars.slice(6, 26).map((b) => <i style={`height:${Math.round(b.h / 5)}px;--t:${b.t}s;--d:-${b.d}s`}></i>)}</div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="sec" style="padding-top: 0">
+  <!-- 3. Наш путь -->
+  <section class="sec sec--alt">
     <div class="wrap">
-      <Head eyebrow={timeline.eyebrow} title={timeline.title} />
+      <Head eyebrow={timeline.eyebrow} title={timeline.title} lead={timeline.lead} />
       <div class="tl js-tl">
         <div class="tl__line" aria-hidden="true"></div>
-        <ol class="tl__items" style="list-style: none; margin: 0; padding: 0">
+        <ol class="tl__items">
           {timeline.items.map((t, i) => <li class="tl__item"><span class="tl__dot" style={`--i:${i}`} aria-hidden="true"></span><span class="tl__date">{t.date}</span><span class="tl__text">{t.text}</span></li>)}
         </ol>
       </div>
     </div>
   </section>
 
+  <!-- 4. Основа: Golosar TTS -->
   <section id="tech" class="core">
     <div class="wrap">
-      <Head eyebrow={core.eyebrow} title={core.title} lead={core.lead} split />
-      <div class="core__row">
-        <div class="core__left">
+      <Head eyebrow={core.eyebrow} title={core.title} lead={core.lead} />
+      <div class="g12 core2">
+        <div class="glass core2__left">
+          <span class="panel__label">{core.featuresTitle}</span>
           <ul class="checklist">{core.features.map((f) => <li><Icon name="check" size={20} /><span>{f}</span></li>)}</ul>
-          <div class="diagram" aria-label="Golosar TTS — основа платформ Голосарь и Доброслов">
+          <div class="diagram" aria-label={core.diagramTitle}>
             <div class="diagram__root"><Icon name="wave" size={22} />{core.diagram.root}</div>
             <div class="diagram__v"></div><div class="diagram__h"></div>
             <div class="diagram__legs"><div class="diagram__v"></div><div class="diagram__v"></div></div>
             <div class="diagram__kids">{core.diagram.children.map((k, i) => <div class={`diagram__kid diagram__kid--${i === 0 ? "gl" : "db"}`}><b>{k.title}</b><span>{k.sub}</span></div>)}</div>
           </div>
         </div>
-        <div class="core__right">
-          <span class="samples__title">{core.samplesTitle}</span>
-          {core.samples.map((s, i) => (
-            <div class="sample js-sample">
-              <button type="button" class="sample__play" aria-label={`${site.labels.listen}: ${s.title}`} disabled={!s.src}>
-                <span class="i-play"><Icon name="play" size={20} /></span><span class="i-pause" hidden><Icon name="pause" size={20} /></span>
-              </button>
-              <div class="sample__body">
-                <div class="sample__top"><span><b>{s.title}</b> · {s.sub}</span><span class="sample__time">0:00</span></div>
-                <div class="wave" aria-hidden="true">{waveBars(i + 1).map((h) => <i style={`height:${h}px`}></i>)}</div>
+        <div class="glass core2__right">
+          <span class="panel__label">{core.samplesTitle}</span>
+          <div class="samples">
+            {core.samples.map((s, i) => (
+              <div class="sample js-sample">
+                <button type="button" class="sample__play" aria-label={`${site.labels.listen}: ${s.title}`} disabled={!s.src}>
+                  <span class="i-play"><Icon name="play" size={20} /></span><span class="i-pause" hidden><Icon name="pause" size={20} /></span>
+                </button>
+                <div class="sample__body">
+                  <div class="sample__top"><span><b>{s.title}</b> · {s.sub}</span><span class="sample__time">0:00</span></div>
+                  <div class="wave" aria-hidden="true">{waveBars(i + 1).map((h) => <i style={`height:${h}px`}></i>)}</div>
+                </div>
+                {s.src && <audio preload="metadata" src={s.src}></audio>}
               </div>
-              {s.src && <audio preload="metadata" src={s.src}></audio>}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -102,122 +112,136 @@ const waveBars = (seed: number, n = 56) => {
     <div class="marquee__track">{[0, 1].map(() => <div style="display: flex">{tech.items.map((t) => <span class="marquee__item">{t.title}</span>)}</div>)}</div>
   </div>
 
+  <!-- 5. Технологии -->
   <section class="sec">
     <div class="wrap">
-      <Head eyebrow={tech.eyebrow} title={tech.title} />
-      <div class="grid">
-        {tech.items.map((t) => <div class="card card--sm card--row"><span class="icobox"><Icon name={t.icon} /></span><h3 class="h3" style="font-size: 18px; padding-top: 4px">{t.title}</h3><p class="txt">{t.text}</p></div>)}
+      <Head eyebrow={tech.eyebrow} title={tech.title} lead={tech.lead} />
+      <div class="g12 cards4">
+        {tech.items.map((t) => <div class="card tcard"><span class="icobox"><Icon name={t.icon} /></span><h3 class="h3">{t.title}</h3><p class="txt">{t.text}</p></div>)}
       </div>
     </div>
   </section>
 
+  <!-- 6. Платформы -->
   <section id="platforms" class="sec sec--alt">
     <div class="wrap">
-      <Head eyebrow={pl.eyebrow} title={pl.title} />
+      <Head eyebrow={pl.eyebrow} title={pl.title} lead={pl.lead} />
 
       <article class="plat plat--gl">
-        <div class="plat__head">
+        <header class="plat__head">
           <div class="plat__title"><span class="plat__mark"><Icon name="wave" size={26} /></span><div><h3 class="plat__name">{G.name}</h3><p class="plat__sub">{G.sub}</p></div></div>
-          <a href={site.links.golosar} class="btn btn--ghost" target="_blank" rel="noopener">{G.link} →</a>
-        </div>
-        <div class="plat__row">
-          <div class="plat__col">
-            <p class="lead">{G.lead}</p>
-            <div class="shot">{G.screenshot.src ? <img src={G.screenshot.src} alt={G.screenshot.alt} loading="lazy" /> : G.screenshot.alt}</div>
-          </div>
-          <div class="plat__col--side">
-            <div class="video js-video">
-              {G.video.poster && <img src={G.video.poster} alt="" loading="lazy" />}
-              {G.video.src && <video preload="none" playsinline src={G.video.src} poster={G.video.poster || undefined} hidden></video>}
-              <button type="button" class="video__play" aria-label={`${site.labels.watch}: ${G.video.title}`} disabled={!G.video.src}><Icon name="play" size={24} /></button>
-              <span class="video__dur">{G.video.duration}</span>
-            </div>
-            <span class="video__title">{G.video.title}</span>
+          <a href={site.links.golosar} class="btn btn--brand" target="_blank" rel="noopener">{G.link}<Icon name="arrow" size={18} /></a>
+        </header>
+        <p class="lead plat__lead">{G.lead}</p>
+        <div class="g12 plat__media">
+          <div class="media media--shot">{G.screenshot.src ? <img src={G.screenshot.src} alt={G.screenshot.alt} loading="lazy" /> : G.screenshot.alt}</div>
+          <div class="media video js-video">
+            {G.video.poster && <img src={G.video.poster} alt="" loading="lazy" />}
+            {G.video.src && <video preload="none" playsinline src={G.video.src} poster={G.video.poster || undefined} hidden></video>}
+            <button type="button" class="video__play" aria-label={`${site.labels.watch}: ${G.video.title}`} disabled={!G.video.src}><Icon name="play" size={24} /></button>
+            <span class="video__dur">{G.video.title} · {G.video.duration}</span>
           </div>
         </div>
-        <div class="grid" style="--min: 260px; gap: 16px">
+        <div class="g12 cards3">
           {G.directions.map((d) => (
-            <div class="card card--sm">
-              <div class="dir__head"><h3 class="h3" style="font-size: 18px">{d.name}</h3><span class={`pill pill--${d.status}`}>{pl.statuses[d.status as 'work' | 'test']}</span></div>
+            <a class="card dcard" href={d.href} target="_blank" rel="noopener">
+              <span class={`pill pill--${d.status}`}>{pl.statuses[d.status as 'work' | 'test']}</span>
+              <h3 class="h3">{d.name}</h3>
               <p class="txt">{d.text}</p>
               {d.note && <span class="dir__note"><Icon name="note" size={16} />{d.note}</span>}
-              <a class="dir__link" href={d.href} target="_blank" rel="noopener">{d.link} →</a>
-            </div>
+              <span class="dir__link">{d.link}<Icon name="arrow" size={16} /></span>
+            </a>
           ))}
         </div>
-        <div style="display: flex; flex-direction: column; gap: 14px">
-          <span class="soon__label">{G.soonLabel}</span>
-          <div class="grid" style="--min: 320px; gap: 16px">
-            {G.soon.map((s) => <div class="soon"><h3 class="h3">{s.name}</h3><p class="txt">{s.text}</p></div>)}
-          </div>
+        <div class="g12 cards2">
+          {G.soon.map((s) => <div class="soon"><span class="pill pill--soon">{pl.statuses.soon}</span><div><h3 class="h3">{s.name}</h3><p class="txt">{s.text}</p></div></div>)}
         </div>
       </article>
 
       <article class="plat plat--db">
-        <div class="plat__head">
+        <header class="plat__head">
           <div class="plat__title"><span class="plat__mark"><Icon name="head" size={26} /></span><div><h3 class="plat__name">{D.name}</h3><p class="plat__sub">{D.sub}</p></div></div>
-          <a href={site.links.dobroslov} class="btn btn--ghost" target="_blank" rel="noopener">{D.link} →</a>
-        </div>
-        <div class="plat__row plat__row--center">
-          <div class="plat__col">
+          <a href={site.links.dobroslov} class="btn btn--brand" target="_blank" rel="noopener">{D.link}<Icon name="arrow" size={18} /></a>
+        </header>
+        <div class="g12 db2">
+          <div class="db2__text">
             <p class="lead">{D.lead}</p>
             <div class="chips">{D.audiences.map((a) => <span class="chip">{a}</span>)}</div>
             <div class="callbox">
               <span class="callbox__ico"><Icon name="head" size={24} /></span>
               <div class="callbox__text"><b>{D.call.title}</b><span>{D.call.text}</span></div>
-              <a href={site.links.dobroslovCall} class="btn btn--primary" target="_blank" rel="noopener">{D.call.button}</a>
+              <a href={site.links.dobroslovCall} class="btn btn--brand" target="_blank" rel="noopener">{D.call.button}</a>
             </div>
           </div>
-          <div class="plat__col--side">
-            <div class="shot">{D.screenshot.src ? <img src={D.screenshot.src} alt={D.screenshot.alt} loading="lazy" /> : D.screenshot.alt}</div>
-          </div>
+          <div class="media media--shot db2__shot">{D.screenshot.src ? <img src={D.screenshot.src} alt={D.screenshot.alt} loading="lazy" /> : D.screenshot.alt}</div>
         </div>
       </article>
     </div>
   </section>
 
+  <!-- 7. Партнёрам -->
   <section id="partners" class="sec">
     <div class="wrap">
-      <Head eyebrow={partners.eyebrow} title={partners.title} />
-      <div class="grid" style="--min: 280px">
-        {partners.items.map((p) => <div class="card card--row"><span class="icobox"><Icon name={p.icon} /></span><h3 class="h3" style="padding-top: 4px">{p.title}</h3><p class="txt">{p.text}</p></div>)}
+      <Head eyebrow={partners.eyebrow} title={partners.title} lead={partners.lead} />
+      <div class="g12 cards3">
+        {partners.items.map((p) => <div class="card tcard"><span class="icobox"><Icon name={p.icon} /></span><h3 class="h3">{p.title}</h3><p class="txt">{p.text}</p></div>)}
       </div>
-      <div style="padding-top: 40px"><a href="#request" class="btn btn--primary">{partners.button}</a></div>
+      <div class="center-cta"><a href="#request" class="btn btn--primary">{partners.button}<Icon name="arrow" size={18} /></a></div>
     </div>
   </section>
 
+  <!-- 8. Данные -->
   <section class="sec sec--alt">
     <div class="wrap">
-      <Head eyebrow={security.eyebrow} title={security.title} />
-      <div class="grid" style="gap: 32px">
-        {security.items.map((s) => <div class="sitem"><span class="icobox"><Icon name={s.icon} /></span><div><b>{s.title}</b><span class="txt">{s.text}</span></div></div>)}
+      <Head eyebrow={security.eyebrow} title={security.title} lead={security.lead} />
+      <div class="g12 cards4">
+        {security.items.map((t) => <div class="card tcard"><span class="icobox"><Icon name={t.icon} /></span><h3 class="h3">{t.title}</h3><p class="txt">{t.text}</p></div>)}
       </div>
     </div>
   </section>
 
+  <!-- 9. Новости -->
   <section class="sec">
     <div class="wrap">
-      <div class="news-head"><Head eyebrow={site.newsBlock.eyebrow} title={site.newsBlock.title} /><a href="/novosti/">{site.newsBlock.all} →</a></div>
-      <div class="grid" style="--min: 300px">
-        {news.map((n) => <a class="card ncard" href={`/novosti/${n.id}/`}><time class="ncard__date" datetime={n.data.date.toISOString().slice(0, 10)}>{n.data.dateLabel}</time><h3 class="h3">{n.data.title}</h3><p class="txt">{n.data.summary}</p><span class="ncard__more">{site.newsBlock.read} →</span></a>)}
+      <Head eyebrow={site.newsBlock.eyebrow} title={site.newsBlock.title} lead={site.newsBlock.lead} />
+      <div class="g12 cards3">
+        {news.map((n) => <a class="card ncard" href={`/novosti/${n.id}/`}><time class="ncard__date" datetime={n.data.date.toISOString().slice(0, 10)}>{n.data.dateLabel}</time><h3 class="h3">{n.data.title}</h3><p class="txt">{n.data.summary}</p><span class="dir__link">{site.newsBlock.read}<Icon name="arrow" size={16} /></span></a>)}
       </div>
+      <div class="center-cta"><a href="/novosti/" class="btn btn--ghost">{site.newsBlock.all}<Icon name="arrow" size={18} /></a></div>
     </div>
   </section>
 
+  <!-- 10. Школа -->
   <section class="sec sec--alt">
     <div class="wrap">
-      <div class="school">
-        <div class="head" style="margin: 0"><span class="eyebrow">{school.eyebrow}</span><h2 class="h2">{school.title}</h2><p class="lead">{school.lead}</p></div>
-        <div class="grid" style="gap: 32px">{school.steps.map((s) => <div class="step"><span class="step__n">{s.n}</span><b>{s.title}</b><span class="txt">{s.text}</span></div>)}</div>
-        <div><a href="/shkola/" class="btn btn--primary">{school.button}</a></div>
+      <div class="school g12">
+        <div class="school__intro">
+          <span class="eyebrow">{school.eyebrow}</span>
+          <h2 class="h2">{school.title}</h2>
+          <p class="lead">{school.lead}</p>
+          <div class="btns"><a href="/shkola/" class="btn btn--light">{school.button}<Icon name="arrow" size={18} /></a></div>
+        </div>
+        <ol class="school__steps">
+          {school.steps.map((s) => <li class="step"><span class="step__n">{s.n}</span><div><b>{s.title}</b><span class="txt">{s.text}</span></div></li>)}
+        </ol>
       </div>
     </div>
   </section>
 
+  <!-- 11. Заявка -->
   <section id="request" class="sec">
-    <div class="wrap narrow">
-      <Head eyebrow={requestBlock.eyebrow} title={requestBlock.title} lead={requestBlock.lead} />
-      <LeadForm kind="request" />
+    <div class="wrap g12 req2">
+      <div class="req2__intro">
+        <span class="eyebrow">{requestBlock.eyebrow}</span>
+        <h2 class="h2">{requestBlock.title}</h2>
+        <p class="lead">{requestBlock.lead}</p>
+        <div class="req2__contacts">
+          <span class="panel__label">{requestBlock.contactsTitle}</span>
+          <a href={site.contacts.phoneHref}><Icon name="phone" size={20} />{site.contacts.phone}</a>
+          <a href={`mailto:${site.contacts.email}`}><Icon name="doc" size={20} />{site.contacts.email}</a>
+        </div>
+      </div>
+      <div class="panel req2__form"><LeadForm kind="request" /></div>
     </div>
   </section>
 </Base>

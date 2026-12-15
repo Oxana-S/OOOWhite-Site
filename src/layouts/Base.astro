@@ -7,6 +7,7 @@ import '@fontsource/unbounded/500.css';
 import '@fontsource/unbounded/700.css';
 import '../styles/global.css';
 import '../styles/design.css';
+import '../styles/layout.css';
 import site from '../data/site.json';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
@@ -134,7 +135,7 @@ const orgLd = {
     // Плавное появление блоков при прокрутке, отсчёт цифр, линия «Наш путь»
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!still && 'IntersectionObserver' in window) {
-      const sel = '.sec .head, .sec .card, .plat, .sitem, .mission, .checklist li, .step, .soon, .sample, .diagram, .nlist article, .req, .doclink, .form';
+      const sel = '.head, .card, .plat, .fact, .panel, .glass, .media, .checklist li, .step, .soon, .sample, .tl__item, .nlist article, .req, .doclink, .req2__intro';
       const els = [...document.querySelectorAll<HTMLElement>(sel)];
       els.forEach((el) => {
         el.classList.add('rv');
