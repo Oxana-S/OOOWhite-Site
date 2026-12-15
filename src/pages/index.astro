@@ -7,9 +7,9 @@ import Form from '../components/Form.astro';
 import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
 import { plain, stress, words, STATIC_DEMO } from '../lib/text';
+import { callLink } from '../lib/call';
 
 const H = site.home, hero = H.hero, ct = site.contacts, pl = H.platforms, gl = pl.golosar, db = pl.dobroslov, B = H.business, T = H.trust;
-const ext = (x: { external?: boolean }) => (x.external ? { target: '_blank', rel: 'noopener' } : {});
 
 // дорожка «Как мы растём»: 120 полос, промежуток между 2014 и 2025 — пустые
 const track = Array.from({ length: 120 }, (_, i) => {
@@ -33,7 +33,7 @@ const gmark = [10, 20, 30, 20, 10];
         <p class="lead hero__who">{hero.who}</p>
         <div class="hero__ctl">
           <button class="play" data-speak-play><span class="play__i"><Icon name="play" /></span><span data-speak-label data-play={hero.play} data-stop={hero.stop}>{hero.play}</span></button>
-          <a class="btn btn--db" href={hero.call.href} {...ext(hero.call)}><Icon name="phone" size={18} />{hero.call.label}</a>
+          <a class="btn btn--db" {...callLink(hero.call)}><Icon name="phone" size={18} />{hero.call.label}</a>
         </div>
         <div class="voices" role="group" aria-label={hero.voicesAria}>{hero.voices.map((v, i) => (
           <button class="voice" aria-pressed={i === 0 ? 'true' : 'false'} data-voice={v.code} data-src={v.src} data-timings={v.timings.length ? JSON.stringify(v.timings) : ''} data-rate={v.rate} data-pitch={v.pitch} set:html={stress(v.name)} />
@@ -96,7 +96,7 @@ const gmark = [10, 20, 30, 20, 10];
           <div class="stage__top"><span class="mark" aria-hidden="true"><Icon name="head" /></span><div><h3 class="display-l">{db.name}</h3><p class="stage__sub">{db.sub}</p></div></div>
           <p class="lead">{db.lead}</p>
           <div class="chips">{db.audiences.map((a) => <span class="chip">{a}</span>)}</div>
-          <div class="talk"><span class="mark" aria-hidden="true"><Icon name="head" /></span><div><b>{db.talk.title}</b><span>{db.talk.sub}</span></div><a class="btn btn--db btn--sm" href={db.talk.href} {...ext(db.talk)}>{db.talk.button}</a></div>
+          <div class="talk"><span class="mark" aria-hidden="true"><Icon name="head" /></span><div><b>{db.talk.title}</b><span>{db.talk.sub}</span></div><a class="btn btn--db btn--sm" {...callLink(db.talk)}>{db.talk.button}</a></div>
           <div class="stage__cta"><a class="btn btn--db" href={db.cta.href}>{db.cta.label}</a></div>
         </div>
         <div class="phone"><div class="phone__f"><img src={db.shot.src} alt={db.shot.alt} loading="lazy" /></div></div>

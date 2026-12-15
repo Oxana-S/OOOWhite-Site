@@ -34,16 +34,16 @@
   - журнал обновлений — `/var/log/ooowhite-update.log`.
 - **Обновить вручную:** `sudo /opt/ooowhite/deploy/update.sh`
 - **Переустановить с нуля** (одна команда, повторный запуск безопасен): `deploy/install.sh`, описано в README, раздел «Развёртывание».
-- **Секреты:** только в `/etc/ooowhite.env` (образец — `deploy/ooowhite.env.example`). В репозиторий их не кладём.
+- **Секреты** (пароль почты, ключ API Голосаря, токен задач из разговоров) — только в `/etc/ooowhite.env` (образец — `deploy/ooowhite.env.example`). В репозиторий их не кладём. Всё остальное, включая виджет звонка и Метрику, — в коде, через GitHub.
 - **Домен:** reg.ru, записи A `@` и `www` → `78.24.219.46`.
 
 ## 4. Что осталось сделать
 
 | № | Задача | Что нужно |
 |---|---|---|
-| 1 | Звонок ИИ-администратору прямо на сайте (кнопки «Позвонить ИИ» и страница «Контакты») | Код виджета и код ИИ-сотрудника от команды Доброслова → `PUBLIC_DOBROSLOV_WIDGET_SRC`, `PUBLIC_DOBROSLOV_AGENT` в `/etc/ooowhite.env`; запуск — `public/js/call.js`. Задачи из разговоров принимает `POST /api/call-task` (токен `CALL_TASK_TOKEN`). Пока кнопки ведут на демо-звонок dobroslov.tech (`site.json` → `nav.cta`, `home.hero.call`, `footer.callButton`, `platforms.dobroslov.talk`) |
+| 1 | Звонок ИИ-администратору прямо на сайте | Только GitHub: `site.json` → `contactsPage.widget` (`src`, `agent`) и запуск в `public/js/call.js` — см. README, «Звонок ИИ-администратору». Задачи из разговоров принимает `POST /api/call-task` (токен `CALL_TASK_TOKEN` на сервере) |
 | 2 | Письма с сайта: уведомления команде и ответы клиентам из админки | Пароль приложения для почтового ящика → `SMTP_*`, `MAIL_TO` в `/etc/ooowhite.env`, затем `sudo systemctl restart ooowhite` |
-| 3 | Яндекс Вебмастер, Яндекс Метрика, Google Search Console | Добавить сайт на аккаунте компании; коды → `PUBLIC_YANDEX_VERIFICATION`, `PUBLIC_GOOGLE_VERIFICATION`, `PUBLIC_YANDEX_METRIKA_ID`, затем `sudo /opt/ooowhite/deploy/update.sh`. Полоса согласия на cookie появится сама |
+| 3 | Яндекс Вебмастер, Яндекс Метрика, Google Search Console | Добавить сайт на аккаунте компании; коды — в `site.json` → `seo.verification`, `seo.metrikaId` (через GitHub). Полоса согласия на cookie появится сама |
 | 4 | Часы озвучки в первом экране | Цифра из админки Голосаря → `site.json` → `home.numbers` |
 | 5 | «Своя фраза» через свой ключ Golosar API | Сейчас идёт через открытую демо-озвучку golosar.tech. Адрес и ключ → `GOLOSAR_API_URL`, `GOLOSAR_API_KEY` |
 | 6 | Уведомления о заявках в MAX | Пока не начато, по решению Сергея |

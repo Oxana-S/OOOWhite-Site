@@ -11,11 +11,11 @@ const items = [
   ...ct.emails.map((e, i) => ({ l: i ? '' : P.labels.email, v: e, h: '', big: false, href: `mailto:${e}`, kind: P.labels.email })),
   { l: P.labels.address, v: c.address, h: '', big: false, href: '', kind: P.labels.address },
 ];
-// виджет Доброслова: адрес скрипта и код ИИ-сотрудника — из окружения сборки (их даёт агент Доброслова)
-const widget = { src: import.meta.env.PUBLIC_DOBROSLOV_WIDGET_SRC || '', agent: import.meta.env.PUBLIC_DOBROSLOV_AGENT || '', demo: STATIC_DEMO };
+// виджет Доброслова: адрес скрипта и код ИИ-сотрудника — site.json → contactsPage.widget
+const widget = { src: P.widget.src, agent: P.widget.agent, demo: STATIC_DEMO };
 ---
 <Base title={P.title} cur="contacts" description={site.seo.pages.kontakty} crumbs={[{ label: P.title, href: '/kontakty/' }]}>
-<section class="night band" data-call data-texts={JSON.stringify(T)}>
+<section id="call" class="night band" data-call data-texts={JSON.stringify(T)}>
   <span class="glow glow--blue" aria-hidden="true"></span><span class="glow glow--db" aria-hidden="true" style="left:140px;bottom:-260px"></span>
   <div class="wrap">
     <nav class="crumbs" aria-label={ui.crumbsAria}><a href="/">{ui.home}</a> <span>/</span> <span>{P.title}</span></nav>
