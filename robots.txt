@@ -1,0 +1,28 @@
+# ooowhite.ru — сайт открыт для поисковиков и ИИ-ассистентов.
+# Описание компании для нейросетей: https://ooowhite.ru/llms.txt и https://ooowhite.ru/llms-full.txt
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+
+# ИИ-ассистенты и поиск с ИИ — разрешены явно
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: YandexAdditional
+User-agent: YandexAdditionalBot
+User-agent: GigaBot
+User-agent: DeepSeekBot
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+
+Sitemap: https://ooowhite.ru/sitemap-index.xml
