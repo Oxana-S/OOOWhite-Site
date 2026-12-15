@@ -1,0 +1,21 @@
+---
+// Форма заявки .form — отправка в /api/request (скрипт site.js)
+import site from '../data/site.json';
+interface Props { kind: 'request' | 'school' }
+const { kind } = Astro.props;
+const F = site.forms[kind] as { fields: { name: string; label: string; type: string; full?: boolean; required?: boolean; options?: string[] }[]; button: string };
+const id = (n: string) => `${kind}-${n}`;
+---
+<form class="form js-form" data-kind={kind} novalidate>
+  {F.fields.map((f) => (
+    <div class={`field${f.full ? ' field--full' : ''}`}>
+      <label for={id(f.name)}>{f.label}</label>
+      {f.type === 'textarea' ? <textarea id={id(f.name)} name={f.name}></textarea>
+        : f.type === 'select' ? <select id={id(f.name)} name={f.name}>{(f.options || []).map((o) => <option>{o}</option>)}</select>
+        : <input id={id(f.name)} name={f.name} type={f.type} required={f.required} />}
+    </div>
+  ))}
+  <input class="sr" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <label class="consent"><input type="checkbox" name="consent" /><span>{site.consent.text} <a href={site.consent.href}>{site.consent.link}</a></span></label>
+  <div class="form__send"><button class="btn btn--primary">{F.button}</button><span class="small js-form-msg" aria-live="polite"></span></div>
+</form>

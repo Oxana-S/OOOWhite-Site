@@ -1,0 +1,9 @@
+---
+// Список новостей .news__it
+import Icon from './Icon.astro';
+interface Props { items: { href: string; date: string; title: string; summary: string }[] }
+const { items } = Astro.props;
+---
+<div class="news">{items.map((n) => (
+  <a class="news__it" href={n.href}><span class="news__date">{n.date}</span><div><h3 class="h3">{n.title}</h3><p>{n.summary}</p></div><span class="ibtn" aria-hidden="true"><Icon name="arrow" /></span></a>
+))}</div>

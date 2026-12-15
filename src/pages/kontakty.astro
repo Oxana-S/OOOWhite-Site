@@ -1,25 +1,52 @@
 ---
 import Base from '../layouts/Base.astro';
-import Band from '../components/Band.astro';
-import Head from '../components/Head.astro';
+import Form from '../components/Form.astro';
 import Icon from '../components/Icon.astro';
-import LeadForm from '../components/LeadForm.astro';
 import site from '../data/site.json';
-const p = site.pages.contacts, k = site.contacts;
+import { STATIC_DEMO } from '../lib/text';
+const P = site.contactsPage, ct = site.contacts, c = site.company, T = P.call, ui = site.ui;
+const items = [
+  { l: P.labels.phone, v: ct.phone, h: ct.hours, big: true, href: ct.phoneHref },
+  { l: P.labels.email, v: ct.email, h: '', big: false, href: `mailto:${ct.email}` },
+  { l: P.labels.address, v: c.address, h: '', big: false, href: '' },
+];
+// виджет Доброслова: адрес скрипта и код ИИ-сотрудника — из окружения сборки (их даёт агент Доброслова)
+const widget = { src: import.meta.env.PUBLIC_DOBROSLOV_WIDGET_SRC || '', agent: import.meta.env.PUBLIC_DOBROSLOV_AGENT || '', demo: STATIC_DEMO };
 ---
-<Base title={p.title}>
-  <Band title={p.title} />
-  <section class="sec" style="padding-top: 64px">
-    <div class="wrap stack">
-      <div class="grid" style="--min: 280px">
-        <div class="card"><span class="icobox"><Icon name="doc" /></span><span class="kcard__label">{p.emailLabel}</span><span class="kcard__value"><a href={`mailto:${k.email}`}>{k.email}</a></span></div>
-        <div class="card"><span class="icobox"><Icon name="head" /></span><span class="kcard__label">{p.phoneLabel}</span><span class="kcard__value"><a href={k.phoneHref}>{k.phone}</a><span class="kcard__hint">{k.hours}</span></span></div>
-        <div class="card"><span class="icobox"><Icon name="build" /></span><span class="kcard__label">{p.addressLabel}</span><span class="kcard__value">{site.company.address}</span></div>
+<Base title={P.title} cur="contacts">
+<section class="night band" data-call data-texts={JSON.stringify(T)}>
+  <span class="glow glow--blue" aria-hidden="true"></span><span class="glow glow--db" aria-hidden="true" style="left:140px;bottom:-260px"></span>
+  <div class="wrap">
+    <nav class="crumbs" aria-label={ui.crumbsAria}><a href="/">{ui.home}</a> <span>/</span> <span>{P.title}</span></nav>
+    <div class="g12">
+      <div class="c7">
+        <p class="eyebrow" style="margin-bottom:var(--space-3)">{P.eyebrow}</p>
+        <h1 class="display-l">{P.h1}</h1>
+        <p class="lead" style="margin-top:var(--space-3);max-width:560px">{P.lead}</p>
+        <div class="call">
+          <button class="call__btn" aria-label={T.idle}><Icon name="phone" /></button>
+          <div class="call__state"><b data-call-title>{T.idle}</b><span data-call-sub>{T.hint}</span></div>
+        </div>
+        <div class="wave call__wave" aria-hidden="true" data-bars="48" data-seed="1" data-min="6" data-max="6"></div>
+        <p class="call__say" aria-live="polite"></p>
       </div>
-      <div class="narrow">
-        <Head eyebrow={p.formEyebrow} title={p.formTitle} />
-        <LeadForm kind="request" />
+      <div class="c5">
+        <div class="kontakt">{items.map((k) => (
+          <div class="kontakt__it"><div><p class="kontakt__l">{k.l}</p><p class={`kontakt__v${k.big ? ' kontakt__v--big' : ''}`}>{k.href ? <a href={k.href}>{k.v}</a> : k.v}</p>{k.h && <p class="kontakt__h">{k.h}</p>}</div><button class="ibtn" data-copy={k.v} data-tip={ui.copy} data-done={ui.copied} aria-label={`${ui.copy}: ${k.l.toLowerCase()}`}><Icon name="copy" /></button></div>
+        ))}</div>
+        <a class="link" style="margin-top:var(--space-4)" href={P.writeLink.href}>{P.writeLink.label} <Icon name="arrow" /></a>
       </div>
     </div>
-  </section>
+  </div>
+</section>
+<section id="write" class="sec">
+  <div class="wrap g12">
+    <div class="c5 rv"><p class="eyebrow" style="margin-bottom:var(--space-3)">{P.write.eyebrow}</p><h2 class="h2">{P.write.title}</h2><p class="lead" style="margin-top:var(--space-3)">{P.write.lead}</p></div>
+    <div class="c7 rv"><Form kind="request" /></div>
+  </div>
+</section>
+<Fragment slot="after">
+  <script is:inline id="uait-call" type="application/json" set:html={JSON.stringify(widget)} />
+  <script is:inline src="/js/call.js"></script>
+</Fragment>
 </Base>

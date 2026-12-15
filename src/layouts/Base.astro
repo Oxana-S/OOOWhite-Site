@@ -2,33 +2,30 @@
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
 import '@fontsource/unbounded/500.css';
+import '@fontsource/unbounded/600.css';
 import '@fontsource/unbounded/700.css';
-import '../styles/global.css';
-import '../styles/design.css';
-import '../styles/layout.css';
+import '../styles/uait.css';
 import site from '../data/site.json';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
 
-interface Props { title?: string; description?: string; }
-const { title, description } = Astro.props;
+interface Props { title?: string; description?: string; cur?: string }
+const { title, description, cur = '' } = Astro.props;
 const pageTitle = title ? `${title} — ${site.company.name}` : site.site.title;
 const desc = description ?? site.site.description;
 const canonical = new URL(Astro.url.pathname, site.site.url).href;
-const c = site.company;
-const ft = site.footer;
-const L = site.labels;
+const c = site.company, ct = site.contacts, ft = site.footer, nav = site.nav, ui = site.ui;
 const q = encodeURIComponent(ft.askPrompt);
 const qa = encodeURIComponent(JSON.stringify({ text: ft.askPrompt }));
 const aiHref = (u: string) => u.replace('{q}', q).replace('{qa}', qa);
 const orgLd = {
   '@context': 'https://schema.org', '@type': 'Organization',
-  name: c.name, legalName: c.fullName, url: site.site.url, email: site.contacts.email,
-  telephone: site.contacts.phone, foundingDate: c.since, taxID: c.inn,
+  name: c.name, legalName: c.fullName, url: site.site.url, email: ct.email,
+  telephone: ct.phone, foundingDate: c.since, taxID: c.inn,
   address: { '@type': 'PostalAddress', streetAddress: c.address, addressLocality: 'Москва', addressCountry: 'RU' },
 };
+const formTexts = { ...site.forms, nl: ft.newsletter };
 ---
 <!doctype html>
 <html lang="ru">
@@ -48,161 +45,46 @@ const orgLd = {
   <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
 </head>
 <body>
-  <header class="hdr">
-    <div class="hdr__top">
-      <div class="wrap">
-        {site.nav.top.map((l) => <a href={l.href}>{l.label}</a>)}
-        <a class="phone" href={site.contacts.phoneHref}>{site.contacts.phone}</a>
-      </div>
+<header class="hdr">
+  <div class="wrap">
+    <Logo />
+    <nav class="nav" aria-label={ui.navAria}>{nav.items.map((l) => <a href={l.href} aria-current={l.key === cur ? 'page' : undefined}>{l.label}</a>)}</nav>
+    <a class="btn btn--light btn--sm hdr__cta" href={nav.cta.href}>{nav.cta.label}</a>
+    <button class="hdr__menu" aria-label={ui.menu} aria-expanded="false"><Icon name="menu" /></button>
+  </div>
+</header>
+<div class="mnav">{nav.items.map((l) => <a href={l.href}>{l.label}</a>)}<a class="hdr__phone" href={ct.phoneHref}>{ct.phone}</a><a class="btn btn--light" href={nav.mobileCta.href}>{nav.mobileCta.label}</a></div>
+
+<main><slot /></main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__call">
+      <p class="display-l">{ft.callTitle} <span class="muted-n">{ft.callMuted}</span></p>
+      <a class="btn btn--db" href={ft.callButton.href}><Icon name="phone" size={18} />{ft.callButton.label}</a>
     </div>
-    <div class="wrap hdr__main">
-      <Logo />
-      <div class="hdr__mob">
-        <a class="hdr__call" href={site.contacts.phoneHref} aria-label={site.contacts.phone}><Icon name="phone" size={22} /></a>
-        <button type="button" class="hdr__burger js-burger" aria-expanded="false" aria-controls="mainnav" aria-label={L.menu}><span></span><span></span><span></span></button>
-      </div>
-      <nav class="hdr__nav" id="mainnav" aria-label={L.mainMenu}>
-        {site.nav.main.map((l) => <a href={l.href}>{l.label}</a>)}
-        {site.nav.top.map((l) => <a href={l.href} class="hdr__only-mob">{l.label}</a>)}
-        <a href={site.nav.cta.href} class="btn btn--primary btn--sm">{site.nav.cta.label}</a>
-        <a href={site.contacts.phoneHref} class="hdr__only-mob hdr__phone">{site.contacts.phone}</a>
-      </nav>
+    <div class="ftr__cols">
+      <div class="ftr__about"><Logo /><p>{ft.about}</p></div>
+      <div class="ftr__col"><p class="ftr__h">{ft.platformsTitle}</p>{ft.platforms.map((l) => <a href={l.href}>{l.label}</a>)}</div>
+      <div class="ftr__col"><p class="ftr__h">{ft.companyTitle}</p>{ft.company.map((l) => <a href={l.href}>{l.label}</a>)}</div>
+      <div class="ftr__col ftr__col--wide"><p class="ftr__h">{ft.contactsTitle}</p><a href={`mailto:${ct.email}`}>{ct.email}</a><a href={ct.phoneHref}>{ct.phone}</a><span>{ct.hours}</span><span>{c.address}</span></div>
     </div>
-  </header>
-
-  <main><slot /></main>
-
-  <footer class="ftr">
-    <div class="wrap">
-      <div class="grid ftr__cols">
-        <div class="ftr__col" style="gap: 14px"><Logo /><span>{c.short}</span></div>
-        <div class="ftr__col"><span class="ftr__h">{ft.platformsTitle}</span>{ft.platforms.map((l) => <a href={l.href}>{l.label}</a>)}</div>
-        <div class="ftr__col"><span class="ftr__h">{ft.companyTitle}</span>{ft.company.map((l) => <a href={l.href}>{l.label}</a>)}</div>
-        <div class="ftr__col"><span class="ftr__h">{ft.contactsTitle}</span>
-          <a href={`mailto:${site.contacts.email}`}>{site.contacts.email}</a>
-          <a href={site.contacts.phoneHref}>{site.contacts.phone}</a>
-          <span>{site.contacts.hours}</span>
-          <a href="/kontakty/">{ft.allContacts}</a>
-        </div>
-      </div>
-
-      <div class="ftr__ask">
-        <b>{ft.askTitle}</b>
-        <div class="chips">{ft.ai.map((a) => <a class="aichip" href={aiHref(a.url)} target="_blank" rel="noopener nofollow">{a.name}</a>)}</div>
-      </div>
-
-      <div class="ftr__info">
-        <div class="ftr__card">
-          <div class="ftr__card-title"><b>{c.name}</b><span>{ft.cardSub}</span></div>
-          <div class="grid" style="--min: 140px">
-            <div class="dl"><span>{L.inn}</span><b>{c.inn}</b></div>
-            <div class="dl"><span>{L.ogrn}</span><b>{c.ogrn}</b></div>
-            <div class="dl"><span>{L.since}</span><b>{c.since}</b></div>
-          </div>
-          <div class="dl"><span>{L.address}</span><b>{c.address}</b></div>
-          <a href="/rekvizity/" style="color: var(--dk-acc); font-weight: 600">{ft.allRequisites} →</a>
-        </div>
-        <div class="ftr__badges">
-          {ft.badges.map((b) => {
-            const inner = <><span class="badge__ico"><Icon name={b.icon} size={22} /></span><span><b>{b.title}</b><span>{b.sub}</span></span></>;
-            return b.href ? <a class="badge" href={b.href} target="_blank" rel="noopener">{inner}</a> : <div class="badge">{inner}</div>;
-          })}
-        </div>
-      </div>
-
-      <div class="ftr__news">
-        <div class="ftr__news-text"><b>{ft.newsletter.title}</b><span>{ft.newsletter.text}</span></div>
-        <form class="ftr__sub js-sub" data-success={ft.newsletter.success} data-error={ft.newsletter.error} data-consent={site.forms.needConsent} novalidate>
-          <div class="ftr__sub-row">
-            <label class="sr" for="sub-email">{L.email}</label>
-            <input class="input" id="sub-email" type="email" name="email" placeholder={ft.newsletter.placeholder} required autocomplete="email" />
-            <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-            <button class="btn btn--primary" type="submit">{ft.newsletter.button}</button>
-          </div>
-          <label class="consent"><input type="checkbox" name="consent" /><span>{site.forms.consent} <a href={site.links.privacy} target="_blank" rel="noopener">{site.forms.consentLink}</a></span></label>
-          <p class="form__msg" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-
-      <div class="ftr__bottom">
-        <span>© {c.since}–{new Date().getFullYear()} {c.name} · {L.inn} {c.inn} · {L.ogrn} {c.ogrn}</span>
-        <span>{ft.legal.map((l, i) => <>{i > 0 && ' · '}<a href={l.href}>{l.label}</a></>)}</span>
-      </div>
+    <div class="ftr__mid">
+      <div class="ftr__ask"><p class="ftr__h">{ft.askTitle}</p><div class="ask">{ft.ai.map((a) => <a href={aiHref(a.url)} target="_blank" rel="noopener" data-ask={a.name}>{a.name}</a>)}</div></div>
+      <form class="ftr__sub js-sub" novalidate><p class="ftr__h">{ft.newsletter.title}</p><div class="sub"><input type="email" name="email" placeholder={ft.newsletter.placeholder} aria-label={ft.newsletter.aria}><input class="sr" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn btn--primary btn--sm">{ft.newsletter.button}</button></div><label class="sub__c"><input type="checkbox" name="consent"><span>{site.consent.text} <a href={site.consent.href}>{site.consent.link}</a></span></label><p class="small js-form-msg" aria-live="polite"></p></form>
+      <div class="badges">{ft.badges.map((b) => b.href
+        ? <a class="badge" href={b.href}><Icon name={b.icon} /><div><b>{b.title}</b><span>{b.sub}</span></div></a>
+        : <div class="badge"><Icon name={b.icon} /><div><b>{b.title}</b><span>{b.sub}</span></div></div>)}</div>
     </div>
-  </footer>
-
-  <script>
-    // Плавное появление блоков при прокрутке, отсчёт цифр, линия «Наш путь»
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!still && 'IntersectionObserver' in window) {
-      const sel = '.head, .card, .plat, .fact, .panel, .glass, .media, .checklist li, .step, .soon, .sample, .tl__item, .nlist article, .req, .doclink, .req2__intro';
-      const els = [...document.querySelectorAll<HTMLElement>(sel)];
-      els.forEach((el) => {
-        el.classList.add('rv');
-        const sibs = el.parentElement ? [...el.parentElement.children].filter((c) => c.matches(sel)) : [];
-        el.style.setProperty('--sd', `${Math.min(sibs.indexOf(el), 6) * 90}ms`);
-      });
-      const io = new IntersectionObserver((list) => list.forEach((e) => {
-        if (!e.isIntersecting) return;
-        e.target.classList.add('in'); io.unobserve(e.target);
-        const b = e.target as HTMLElement;
-        if (b.dataset.count) {
-          const end = parseInt(b.dataset.count, 10), from = end > 1000 ? end - 40 : 0, t0 = performance.now();
-          const step = (t: number) => { const p = Math.min(1, (t - t0) / 1400); b.textContent = String(Math.round(from + (end - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
-          requestAnimationFrame(step);
-        }
-      }), { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-      els.forEach((el) => io.observe(el));
-      document.querySelectorAll('[data-count], .js-tl').forEach((el) => io.observe(el));
-    } else {
-      document.querySelectorAll('.js-tl').forEach((el) => el.classList.add('in'));
-    }
-  </script>
-  <script>
-    // Меню на телефоне
-    const burger = document.querySelector<HTMLButtonElement>('.js-burger');
-    const hdr = document.querySelector('.hdr');
-    burger?.addEventListener('click', () => {
-      const open = hdr!.classList.toggle('is-open');
-      burger.setAttribute('aria-expanded', String(open));
-    });
-    document.querySelectorAll('#mainnav a').forEach((a) => a.addEventListener('click', () => { hdr!.classList.remove('is-open'); burger?.setAttribute('aria-expanded', 'false'); }));
-  </script>
-  <script>
-    // Отправка форм заявки и подписки
-    async function send(url: string, form: HTMLFormElement, data: Record<string, unknown>) {
-      const msg = form.querySelector('.form__msg') as HTMLElement;
-      const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
-      const consent = form.querySelector('input[name=consent]') as HTMLInputElement | null;
-      msg.className = 'form__msg';
-      if (consent && !consent.checked) { msg.textContent = form.dataset.consent || ''; msg.classList.add('err'); return; }
-      const required = [...form.querySelectorAll('[required]')] as HTMLInputElement[];
-      const empty = required.find((i) => !i.value.trim());
-      if (empty) { empty.focus(); return; }
-      btn.disabled = true;
-      if (form.dataset.sending) msg.textContent = form.dataset.sending;
-      try {
-        const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-        if (!r.ok) throw new Error();
-        msg.textContent = form.dataset.success || ''; msg.classList.add('ok'); form.reset();
-      } catch { msg.textContent = form.dataset.error || ''; msg.classList.add('err'); }
-      finally { btn.disabled = false; }
-    }
-    document.querySelectorAll<HTMLFormElement>('.js-form').forEach((form) => {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const d = Object.fromEntries(new FormData(form)) as Record<string, unknown>;
-        d.kind = form.dataset.kind; d.page = location.pathname;
-        send('/api/request', form, d);
-      });
-    });
-    document.querySelectorAll<HTMLFormElement>('.js-sub').forEach((form) => {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const d = Object.fromEntries(new FormData(form)) as Record<string, unknown>;
-        send('/api/subscribe', form, d);
-      });
-    });
-  </script>
+    <div class="ftr__legal">
+      <span>{ft.copyright}</span>
+      <nav>{ft.legal.map((l) => <a href={l.href}>{l.label}</a>)}</nav>
+    </div>
+  </div>
+</footer>
+<script is:inline id="uait-forms" type="application/json" set:html={JSON.stringify(formTexts)} />
+<script is:inline src="/js/uait.js" defer></script>
+<script is:inline src="/js/site.js" defer></script>
+<slot name="after" />
 </body>
 </html>

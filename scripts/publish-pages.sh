@@ -4,7 +4,7 @@
 # Адрес: https://oxana-s.github.io/OOOWhite-Site/  (формы там не отправляются — им нужен сервер)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-npm run build
+PUBLIC_STATIC_DEMO=1 npm run build
 TMP=$(mktemp -d)
 cp -r dist/client/. "$TMP"
 node scripts/pages-base.mjs "$TMP" /OOOWhite-Site

@@ -9,6 +9,7 @@ const news = defineCollection({
     date: z.coerce.date(),
     dateLabel: z.string(),
     summary: z.string(),
+    more: z.object({ label: z.string(), href: z.string() }).optional(),
   }),
 });
 

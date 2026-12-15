@@ -2,27 +2,24 @@
 import Base from '../layouts/Base.astro';
 import Band from '../components/Band.astro';
 import Head from '../components/Head.astro';
-import Icon from '../components/Icon.astro';
-import LeadForm from '../components/LeadForm.astro';
+import Rows from '../components/Rows.astro';
+import Form from '../components/Form.astro';
 import site from '../data/site.json';
-const p = site.school.page;
+import { n2 } from '../lib/text';
+const P = site.schoolPage;
 ---
-<Base title={p.title} description={p.lead}>
-  <Band title={p.title} lead={p.lead} />
-  <section class="sec" style="padding-top: 72px">
-    <div class="wrap stack">
-      <div>
-        <Head eyebrow={p.howEyebrow} title={p.howTitle} />
-        <div class="grid">{p.how.map((c) => <div class="card card--row"><span class="icobox"><Icon name={c.icon} /></span><h3 class="h3" style="padding-top: 4px">{c.title}</h3><p class="txt">{c.text}</p></div>)}</div>
-      </div>
-      <div>
-        <Head eyebrow={p.tracksEyebrow} title={p.tracksTitle} />
-        <div class="grid" style="--min: 320px">{p.tracks.map((c) => <div class="card card--row"><span class="icobox"><Icon name={c.icon} /></span><h3 class="h3" style="padding-top: 4px">{c.title}</h3><p class="txt">{c.text}</p></div>)}</div>
-      </div>
-      <div class="narrow">
-        <Head eyebrow={p.formEyebrow} title={p.formTitle} />
-        <LeadForm kind="school" />
-      </div>
-    </div>
-  </section>
+<Base title={P.title} cur="school">
+  <Band title={P.title} lead={P.lead} />
+  <section class="sec"><div class="wrap">
+    <Head eyebrow={P.howEyebrow} title={P.howTitle} />
+    <div class="steps">{P.steps.map((s, i) => <div class="step rv"><span class="big-n">{n2(i)}</span><h3 class="h3">{s.title}</h3><p class="muted">{s.text}</p></div>)}</div>
+  </div></section>
+  <section class="sec sec--alt"><div class="wrap">
+    <Head eyebrow={P.whoEyebrow} title={P.whoTitle} />
+    <div class="g12 rv"><div class="c8"><Rows items={P.who} /></div></div>
+  </div></section>
+  <section class="sec"><div class="wrap g12">
+    <div class="c5 rv"><p class="eyebrow" style="margin-bottom:var(--space-3)">{P.formEyebrow}</p><h2 class="h2">{P.formTitle}</h2></div>
+    <div class="c7 rv"><Form kind="school" /></div>
+  </div></section>
 </Base>

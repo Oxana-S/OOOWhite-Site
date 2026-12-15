@@ -1,24 +1,28 @@
 ---
 import Base from '../layouts/Base.astro';
 import Band from '../components/Band.astro';
+import Head from '../components/Head.astro';
 import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
-const c = site.company, p = site.pages.requisites;
-const R = p.rows;
-const rows: [string, string][] = [
-  [R.fullName, c.fullName], [R.name, c.name], [R.inn, c.inn], [R.kpp, c.kpp], [R.ogrn, c.ogrn],
-  [R.address, c.address], [R.director, c.director], [R.phone, site.contacts.phone], [R.email, c.legalEmail],
+const P = site.requisitesPage, c = site.company, ct = site.contacts, ui = site.ui, R = P.rows;
+const rows = [
+  { l: R.fullName, v: c.fullName, m: false }, { l: R.name, v: c.name, m: false },
+  { l: R.inn, v: c.inn, m: true }, { l: R.kpp, v: c.kpp, m: true }, { l: R.ogrn, v: c.ogrn, m: true },
+  { l: R.address, v: c.address, m: false }, { l: R.director, v: c.director, m: false },
+  { l: R.phone, v: ct.phone, m: false }, { l: R.email, v: c.legalEmail, m: false },
 ];
+const all = rows.map((r) => `${r.l}: ${r.v}`).join('\n');
 ---
-<Base title={p.title}>
-  <Band title={p.title} />
-  <section class="sec" style="padding-top: 64px">
-    <div class="wrap narrow" style="display: flex; flex-direction: column; gap: 64px">
-      <table class="req"><tbody>{rows.map(([k, v]) => <tr><td>{k}</td><td>{v}</td></tr>)}</tbody></table>
-      <div>
-        <h2 class="h2" style="font-size: 26px; margin-bottom: 16px">{p.docsTitle}</h2>
-        {p.docs.map((d) => <a class="doclink" href={d.href} target="_blank" rel="noopener"><Icon name="doc" size={22} />{d.label}</a>)}
-      </div>
-    </div>
-  </section>
+<Base title={P.title}>
+  <Band title={P.title} />
+  <section class="sec"><div class="wrap g12">
+    <div class="c8 rv"><div class="req">{rows.map((r) => (
+      <div class="req__it"><span class="req__l">{r.l}</span><span class={`req__v${r.m ? ' req__v--mono' : ''}`}>{r.v}</span><button class="ibtn" data-copy={r.v} data-tip={ui.copy} data-done={ui.copied} aria-label={`${ui.copy}: ${r.l}`}><Icon name="copy" /></button></div>
+    ))}</div>
+      <button class="btn btn--outline" style="margin-top:var(--space-4)" data-copy={all} data-tip={P.copyAllTip} data-done={ui.copied}><Icon name="copy" size={18} />{P.copyAll}</button></div>
+  </div></section>
+  <section class="sec sec--alt"><div class="wrap">
+    <Head eyebrow={P.docsEyebrow} title={P.docsTitle} />
+    <div class="g12 rv"><div class="c8 docs">{P.docs.map((d) => <a href={d.href}>{d.label}<span class="ibtn" aria-hidden="true"><Icon name="ext" /></span></a>)}</div></div>
+  </div></section>
 </Base>

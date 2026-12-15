@@ -1,0 +1,9 @@
+---
+// Нумерованный список строк .row
+import { n2, stress } from '../lib/text';
+interface Props { items: { title: string; text?: string }[]; cls?: string }
+const { items, cls = 'rows' } = Astro.props;
+---
+<ol class={cls}>{items.map((it, i) => (
+  <li class="row"><span class="row__n">{n2(i)}</span><span class="row__t" set:html={stress(it.title)} />{it.text && <span class="row__d" set:html={stress(it.text)} />}</li>
+))}</ol>

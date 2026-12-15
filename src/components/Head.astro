@@ -1,11 +1,7 @@
 ---
-// Заголовок секции: надзаголовок, заголовок, подзаголовок
-interface Props { eyebrow: string; title: string; lead?: string; tag?: 'h1' | 'h2'; split?: boolean; }
-const { eyebrow, title, lead, tag = 'h2', split = false } = Astro.props;
-const Tag = tag;
+// Заголовок раздела: надзаголовок, h2, подзаголовок
+import { stress } from '../lib/text';
+interface Props { eyebrow: string; title: string; lead?: string }
+const { eyebrow, title, lead } = Astro.props;
 ---
-<div class:list={["head", { "head--split": split && lead }]}>
-  <span class="eyebrow">{eyebrow}</span>
-  <Tag class="h2">{title}</Tag>
-  {lead && <p class="lead">{lead}</p>}
-</div>
+<div class="head rv"><div><p class="eyebrow">{eyebrow}</p><h2 class="h2" set:html={stress(title)} /></div>{lead && <p class="lead" set:html={stress(lead)} />}</div>

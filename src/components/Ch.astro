@@ -1,0 +1,13 @@
+---
+// Строка «пульта» возможностей .ch
+import Icon from './Icon.astro';
+import site from '../data/site.json';
+import { n2, plain, stress } from '../lib/text';
+interface Props { i: number; title: string; text: string; tone: string; src?: string; ba?: string[] }
+const { i, title, text, tone, src = '', ba } = Astro.props;
+---
+<li class="ch" data-tone={tone} data-src={src} data-text={`${plain(title)}. ${plain(text)}.`}>
+  <span class="row__n">{n2(i)}</span><span class="ch__name" set:html={stress(title)} /><span class="ch__d" set:html={stress(text)} />
+  <div class="ch__w"><div class="wave" data-bars="40" data-seed={i * 3 + 2} data-min="6" data-max="24"></div>{ba && <div class="ch__ba"><span>{ba[0]}</span><span>{ba[1]}</span></div>}</div>
+  <button class="ibtn" data-tip={site.ui.listenExample} aria-label={`${site.ui.listenExample}: ${plain(title)}`}><Icon name="play" /></button>
+</li>

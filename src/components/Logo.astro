@@ -1,11 +1,6 @@
 ---
-import Icon from './Icon.astro';
 import site from '../data/site.json';
+import { stress } from '../lib/text';
+const u = site.ui;
 ---
-<a href="/" class="logo" aria-label={`${site.company.name} — ${site.labels.toHome}`}>
-  <span class="logo__mark"><Icon name="wave" size={22} /></span>
-  <span class="logo__text">
-    <span class="logo__name">{site.company.brand}</span>
-    <span class="logo__tag">{site.company.tagline}</span>
-  </span>
-</a>
+<a href="/" class="logo" aria-label={u.logoAria}><span class="logo__mark" set:html={stress(u.logoMark)} /><span class="logo__sub">{u.logoSub}</span></a>

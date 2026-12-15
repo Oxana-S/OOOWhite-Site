@@ -1,0 +1,12 @@
+---
+// Плеер с волной .player
+import Icon from './Icon.astro';
+import site from '../data/site.json';
+import { plain, stress } from '../lib/text';
+interface Props { i: number; name: string; sub: string; src: string; dur: number }
+const { i, name, sub, src, dur } = Astro.props;
+---
+<div class="player" data-src={src} data-dur={dur} data-text="">
+  <button class="player__btn" aria-label={`${site.ui.listen}: ${plain(name)}`}><Icon name="play" /></button>
+  <div><div class="player__top"><span><b set:html={stress(name)} /> · {sub}</span><span data-time>0:00</span></div><div class="wave" data-bars="56" data-seed={i + 3} data-min="6" data-max="32"></div></div>
+</div>

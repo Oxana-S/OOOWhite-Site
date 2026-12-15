@@ -1,15 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import site from '../data/site.json';
-const t = site.pages.notFound;
+const P = site.notFound;
+const B = [6, 14, 30, 52, 30, 18, 40, 12, 6];
+const line = Array.from({ length: 96 }, (_, i) => (i >= 44 && i <= 52 ? B[(i - 44) % 9] : 0));
 ---
-<Base title={t.title}>
-  <section class="sec">
-    <div class="wrap narrow" style="display: flex; flex-direction: column; gap: 20px; align-items: flex-start">
-      <span class="eyebrow">404</span>
-      <h1 class="page-h1">{t.title}</h1>
-      <p class="lead">{t.text}</p>
-      <a class="btn btn--primary" href="/">{t.button}</a>
-    </div>
-  </section>
+<Base title={P.title}>
+  <section class="night nf"><span class="glow glow--blue" aria-hidden="true"></span><div class="wrap">
+    <p class="nf__code">404</p>
+    <div class="nf__line" aria-hidden="true">{line.map((h) => h ? <i class="blip" style={`height:${h}px`}></i> : <i></i>)}</div>
+    <h1 class="display-l">{P.h1}</h1>
+    <p class="lead" style="margin-top:var(--space-3)">{P.text}</p>
+    <a class="btn btn--light" style="margin-top:var(--space-4)" href={P.button.href}>{P.button.label} <Icon name="arrow" /></a>
+  </div></section>
 </Base>

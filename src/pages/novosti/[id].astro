@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Band from '../../components/Band.astro';
+import Icon from '../../components/Icon.astro';
 import site from '../../data/site.json';
 import { getCollection, render } from 'astro:content';
 export async function getStaticPaths() {
@@ -9,14 +10,12 @@ export async function getStaticPaths() {
 }
 const { n } = Astro.props;
 const { Content } = await render(n);
+const more = n.data.more as { label: string; href: string } | undefined;
 ---
-<Base title={n.data.title} description={n.data.summary}>
-  <Band title={n.data.title} crumbs={[{ label: site.pages.news.title, href: '/novosti/' }]} />
-  <section class="sec" style="padding-top: 56px">
-    <div class="wrap narrow">
-      <time class="ncard__date" datetime={n.data.date.toISOString().slice(0, 10)}>{n.data.dateLabel}</time>
-      <div class="prose" style="margin-top: 20px"><Content /></div>
-      <p style="margin-top: 48px"><a href="/novosti/" style="font-weight: 600; text-decoration: none">← {site.newsBlock.all}</a></p>
-    </div>
-  </section>
+<Base title={n.data.title} description={n.data.summary} cur="news">
+  <Band title={n.data.title} lead={n.data.dateLabel} crumbs={[{ label: site.newsPage.title, href: '/novosti/' }]} />
+  <section class="sec"><div class="wrap g12"><article class="c8 article">
+    <Content />
+    <div class="article__foot">{more && <a class="link" href={more.href}>{more.label} <Icon name="ext" /></a>}<a class="link" href="/novosti/">{site.newsPage.all} <Icon name="arrow" /></a></div>
+  </article></div></section>
 </Base>

@@ -17,7 +17,7 @@ for (const f of walk(dir)) {
   if (!/\.(html|css)$/.test(f)) continue;
   const s = fs.readFileSync(f, 'utf8');
   const out = s
-    .replace(/(href|src|action)="\/(?!\/)/g, `$1="${base}/`)
+    .replace(/(href|src|action|data-src)="\/(?!\/)/g, `$1="${base}/`)
     .replace(/url\(\/(?!\/)/g, `url(${base}/`);
   if (out !== s) { fs.writeFileSync(f, out); n++; }
 }
