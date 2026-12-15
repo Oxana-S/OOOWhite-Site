@@ -531,20 +531,27 @@ button { cursor: pointer; }
 .logo__sub { max-width: 150px; }
 
 /* ---------- Правки v6 (после проверки на 1440 и 390) ---------- */
-/* скриншот платформы показывается целиком: рамка по картинке, края мягко гаснут */
-.shot, .stage--db .shot { aspect-ratio: auto; align-self: center; }
-.shot img, .shot video { height: auto; }
 /* схема Golosar TTS: линии доходят до кнопки и до обеих платформ */
 .scheme__lines::after { top: calc(-1 * var(--space-2)); height: calc(17px + var(--space-2)); }
 .scheme__lines::before { bottom: calc(-1 * var(--space-2)); height: calc(17px + var(--space-2)); }
 /* волна плеера не вылезает за карточку */
 .player .wave { overflow: hidden; }
 @media (max-width: 960px) {
-  .shot { aspect-ratio: auto; }
   /* шкала «Как мы растём» той же высоты, что и список событий */
   .track { align-self: stretch; justify-content: space-between; gap: 0; }
   .track i { height: 2px !important; }
 }
 @media (max-width: 420px) {
   .stage__top .display-l { font-size: 30px; }
+}
+
+/* ---------- v7: правая половина платформы — телефон с мобильной версией сайта на всю высоту блока ---------- */
+.phone { align-self: stretch; position: relative; min-height: 420px; }
+.phone__f { position: absolute; top: 0; bottom: 0; left: 50%; margin-left: -150px; max-width: 330px; aspect-ratio: 390 / 844; border: 10px solid var(--ink); border-radius: 46px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -20px rgba(11, 22, 39, .35), 0 0 0 1px rgba(0, 0, 0, .06); transform: rotate(2deg); }
+.stage--db .phone__f { transform: rotate(-2deg); }
+.phone__f img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+@media (max-width: 960px) {
+  .phone { min-height: 0; display: flex; justify-content: center; padding: var(--space-1) 0; }
+  .phone__f { position: static; margin: 0; width: min(300px, 78vw); max-width: none; height: auto; transform: none; }
+  .stage--db .phone__f { transform: none; }
 }

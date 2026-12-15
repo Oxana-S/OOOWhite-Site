@@ -614,8 +614,8 @@
           "src": "/media/golosar-promo.mp4"
         },
         "shot": {
-          "src": "/media/golosar-studio.webp",
-          "alt": "Голосарь — текст оживает голосом, golosar.tech"
+          "src": "/media/golosar-phone.webp",
+          "alt": "Главная golosar.tech на телефоне"
         }
       },
       "dobroslov": {
@@ -638,8 +638,8 @@
           "href": "https://dobroslov.tech"
         },
         "shot": {
-          "src": "/media/dobroslov-agent.webp",
-          "alt": "ИИ‑сотрудник Доброслова — dobroslov.tech"
+          "src": "/media/dobroslov-phone.webp",
+          "alt": "Главная dobroslov.tech на телефоне"
         }
       },
       "statuses": {
