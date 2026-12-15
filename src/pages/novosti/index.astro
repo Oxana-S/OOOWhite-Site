@@ -8,7 +8,7 @@ const P = site.newsPage;
 const news = (await getCollection('news')).sort((a, b) => +b.data.date - +a.data.date)
   .map((n) => ({ href: `/novosti/${n.id}/`, date: n.data.dateLabel, title: n.data.title, summary: n.data.summary }));
 ---
-<Base title={P.title} cur="news">
+<Base title={P.title} cur="news" description={site.seo.pages.novosti} crumbs={[{ label: P.title, href: '/novosti/' }]}>
   <Band title={P.title} lead={P.lead} />
   <section class="sec"><div class="wrap"><NewsList items={news} /></div></section>
 </Base>

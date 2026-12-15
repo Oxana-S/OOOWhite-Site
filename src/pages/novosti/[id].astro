@@ -12,7 +12,9 @@ const { n } = Astro.props;
 const { Content } = await render(n);
 const more = n.data.more as { label: string; href: string } | undefined;
 ---
-<Base title={n.data.title} description={n.data.summary} cur="news">
+<Base title={n.data.title} description={n.data.summary} cur="news" type="article"
+  crumbs={[{ label: site.newsPage.title, href: '/novosti/' }, { label: n.data.title, href: `/novosti/${n.id}/` }]}
+  ld={[{ '@context': 'https://schema.org', '@type': 'NewsArticle', headline: n.data.title, description: n.data.summary, datePublished: n.data.date.toISOString(), inLanguage: 'ru-RU', image: new URL(site.seo.ogImage, site.site.url).href, mainEntityOfPage: new URL(`/novosti/${n.id}/`, site.site.url).href, author: { '@id': `${site.site.url}/#org` }, publisher: { '@id': `${site.site.url}/#org` } }]}>
   <Band title={n.data.title} lead={n.data.dateLabel} crumbs={[{ label: site.newsPage.title, href: '/novosti/' }]} />
   <section class="sec"><div class="wrap g12"><article class="c8 article">
     <Content />

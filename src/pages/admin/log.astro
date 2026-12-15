@@ -1,0 +1,21 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import A from '../../data/admin.json';
+import { fmt } from '../../lib/admin';
+import { load } from '../../lib/store';
+export const prerender = false;
+const T = A.log, E = { ...(A.events as Record<string, string>), login: T.login, logout: T.logout } as Record<string, string>;
+const d = load(); const name = (l: string) => d.users.find((u) => u.login === l)?.name || l;
+const rows = d.log.slice(0, 300);
+const link = (t: string) => { const id = t.split(' ')[0]; return d.items.find((x) => x.id === id) ? id : ''; };
+---
+<Admin title={T.title} cur="log">
+  <h1>{T.title}</h1>
+  <table>
+    <thead><tr><th>{T.when}</th><th>{T.who}</th><th>{T.what}</th></tr></thead>
+    <tbody>{rows.map((e) => { const id = link(e.text || ''); return <tr>
+      <td class="nw">{fmt(e.at)}</td><td class="nw">{name(e.by) || '—'}</td>
+      <td>{E[e.type] || e.type}{e.text && <span class="muted"> · {id ? <a href={`/admin/${id}/`}>{T.item} {e.text}</a> : e.text}</span>}</td>
+    </tr>; })}</tbody>
+  </table>
+</Admin>

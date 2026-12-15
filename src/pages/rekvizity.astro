@@ -13,7 +13,7 @@ const rows = [
 ];
 const all = rows.map((r) => `${r.l}: ${r.v}`).join('\n');
 ---
-<Base title={P.title}>
+<Base title={P.title} description={site.seo.pages.rekvizity} crumbs={[{ label: P.title, href: '/rekvizity/' }]}>
   <Band title={P.title} />
   <section class="sec"><div class="wrap g12">
     <div class="c8 rv"><div class="req">{rows.map((r) => (

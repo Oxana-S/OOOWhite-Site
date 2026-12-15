@@ -1,0 +1,27 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import A from '../../data/admin.json';
+import { fmt } from '../../lib/admin';
+import { load, logAction, save } from '../../lib/store';
+export const prerender = false;
+const T = A.subscribers;
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const x = load().subscribers.find((s) => s.email === String(f.get('email')));
+  if (x) { x.active = f.get('act') === 'on'; save(); logAction(Astro.locals.user, x.active ? 'resubscribe' : 'unsubscribe', x.email); }
+}
+const list = load().subscribers;
+---
+<Admin title={T.title} cur="subscribers">
+  <h1>{T.title} <span class="muted">· {list.filter((s) => s.active).length}</span></h1>
+  <div class="bar"><a class="btn btn--ghost" href="/admin/export/?type=subscribers">{T.export}</a></div>
+  {list.length === 0 ? <div class="card muted">{T.empty}</div> :
+  <table>
+    <thead><tr><th>{T.email}</th><th>{T.since}</th><th>{T.state}</th><th></th></tr></thead>
+    <tbody>{list.map((s) => <tr>
+      <td><a href={`mailto:${s.email}`}>{s.email}</a></td><td class="nw">{fmt(s.at)}</td>
+      <td><span class={`tag ${s.active ? 'tag--answered' : 'tag--closed'}`}>{s.active ? T.active : T.off}</span></td>
+      <td><form method="post"><input type="hidden" name="csrf" value={Astro.locals.csrf} /><input type="hidden" name="email" value={s.email} /><input type="hidden" name="act" value={s.active ? 'off' : 'on'} /><button class="btn btn--ghost">{s.active ? T.unsubscribe : T.resubscribe}</button></form></td>
+    </tr>)}</tbody>
+  </table>}
+</Admin>

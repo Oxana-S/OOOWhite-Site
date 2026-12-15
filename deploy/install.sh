@@ -8,7 +8,7 @@ REPO=https://github.com/Oxana-S/OOOWhite-Site.git
 echo "== 1. Пакеты"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq git ca-certificates curl >/dev/null
+apt-get install -y -qq git ca-certificates curl openssl >/dev/null
 if ! command -v node >/dev/null || [ "$(node -v | cut -d. -f1)" != "v22" ]; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null
   apt-get install -y -qq nodejs >/dev/null
@@ -25,6 +25,9 @@ sudo -u ooowhite git -C /opt/ooowhite reset -q --hard origin/main
 echo "== 4. Настройки"
 [ -f /etc/ooowhite.env ] || { cp /opt/ooowhite/deploy/ooowhite.env.example /etc/ooowhite.env; chmod 600 /etc/ooowhite.env; }
 sed -i 's#^DATA_DIR=.*#DATA_DIR=/var/lib/ooowhite#' /etc/ooowhite.env
+# токен для задач из разговоров с ИИ-администратором (Доброслов) — создаётся один раз
+grep -q '^CALL_TASK_TOKEN=' /etc/ooowhite.env || echo 'CALL_TASK_TOKEN=' >> /etc/ooowhite.env
+if grep -q '^CALL_TASK_TOKEN=$' /etc/ooowhite.env; then sed -i "s#^CALL_TASK_TOKEN=\$#CALL_TASK_TOKEN=$(openssl rand -hex 24)#" /etc/ooowhite.env; fi
 echo "== 5. Служба сайта"
 cp /opt/ooowhite/deploy/ooowhite.service /etc/systemd/system/ooowhite.service
 chmod +x /opt/ooowhite/deploy/update.sh
@@ -32,6 +35,15 @@ systemctl daemon-reload
 systemctl enable -q ooowhite
 echo "== 6. Сборка и запуск"
 /opt/ooowhite/deploy/update.sh
+echo "== 6б. Входы в админку (создаются один раз)"
+cd /opt/ooowhite
+if ! sudo -u ooowhite DATA_DIR=/var/lib/ooowhite node -e "const d=JSON.parse(require('fs').readFileSync('/var/lib/ooowhite/admin.json','utf8'));process.exit(d.users&&d.users.length?0:1)" 2>/dev/null; then
+  echo "---------------- ПАРОЛИ АДМИНКИ — СОХРАНИТЕ В ДОСТУПЫ.md ----------------"
+  sudo -u ooowhite DATA_DIR=/var/lib/ooowhite node scripts/admin-user.mjs sergey "Сергей Ярков"
+  sudo -u ooowhite DATA_DIR=/var/lib/ooowhite node scripts/admin-user.mjs konstantin "Константин Коробов"
+  echo "--------------------------------------------------------------------------"
+  systemctl restart ooowhite
+fi
 echo "== 7. nginx (строки сертификата сохраняются)"
 mkdir -p /root/nginx-backup && cp -a /etc/nginx/sites-enabled /etc/nginx/sites-available /root/nginx-backup/ 2>/dev/null || true
 cp /opt/ooowhite/deploy/nginx-ooowhite.conf /etc/nginx/sites-available/ooowhite
@@ -52,4 +64,4 @@ curl -fsS -o /dev/null -w "https://ooowhite.ru: %{http_code}\n" https://ooowhite
 curl -sS -o /dev/null -w "http -> %{redirect_url}\n" http://ooowhite.ru/
 curl -sS -o /dev/null -w "www  -> %{redirect_url}\n" https://www.ooowhite.ru/
 certbot renew --dry-run -q && echo "продление сертификата: ок"
-echo "ГОТОВО: сайт установлен."
+echo "ГОТОВО: сайт установлен. Админка: https://ooowhite.ru/admin/"

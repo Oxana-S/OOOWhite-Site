@@ -10,8 +10,8 @@ import site from '../data/site.json';
 import Logo from '../components/Logo.astro';
 import Icon from '../components/Icon.astro';
 
-interface Props { title?: string; description?: string; cur?: string }
-const { title, description, cur = '' } = Astro.props;
+interface Props { title?: string; description?: string; cur?: string; crumbs?: { label: string; href: string }[]; ld?: Record<string, unknown>[]; noindex?: boolean; type?: string }
+const { title, description, cur = '', crumbs = [], ld = [], noindex = false, type = 'website' } = Astro.props;
 const pageTitle = title ? `${title} — ${site.company.name}` : site.site.title;
 const desc = description ?? site.site.description;
 const canonical = new URL(Astro.url.pathname, site.site.url).href;
@@ -19,12 +19,22 @@ const c = site.company, ct = site.contacts, ft = site.footer, nav = site.nav, ui
 const q = encodeURIComponent(ft.askPrompt);
 const qa = encodeURIComponent(JSON.stringify({ text: ft.askPrompt }));
 const aiHref = (u: string) => u.replace('{q}', q).replace('{qa}', qa);
+const seo = site.seo, U = site.site.url;
+const ogImage = new URL(seo.ogImage, U).href;
 const orgLd = {
-  '@context': 'https://schema.org', '@type': 'Organization',
-  name: c.name, legalName: c.fullName, url: site.site.url, email: ct.email,
-  telephone: ct.phone, foundingDate: c.since, taxID: c.inn,
-  address: { '@type': 'PostalAddress', streetAddress: c.address, addressLocality: 'Москва', addressCountry: 'RU' },
+  '@context': 'https://schema.org', '@type': 'Organization', '@id': `${U}/#org`,
+  name: c.name, legalName: c.fullName, alternateName: ['УАЙТ', 'Лаборатория речевых технологий УАЙТ'], description: site.site.description,
+  url: U, logo: ogImage, image: ogImage, email: ct.email, telephone: ct.phone, foundingDate: c.since,
+  taxID: c.inn, vatID: c.inn, identifier: [{ '@type': 'PropertyValue', propertyID: 'ОГРН', value: c.ogrn }, { '@type': 'PropertyValue', propertyID: 'КПП', value: c.kpp }],
+  address: { '@type': 'PostalAddress', streetAddress: 'Звёздный б-р, д. 19, стр. 1, офис 304', postalCode: '129085', addressLocality: 'Москва', addressCountry: 'RU' },
+  contactPoint: { '@type': 'ContactPoint', telephone: ct.phone, email: ct.email, contactType: 'customer support', areaServed: 'RU', availableLanguage: 'ru', hoursAvailable: 'Mo-Fr' },
+  sameAs: seo.sameAs, brand: seo.brands.map((name) => ({ '@type': 'Brand', name })), knowsAbout: seo.keywords.split(', '),
 };
+const webLd = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${U}/#site`, url: U, name: seo.siteName, inLanguage: 'ru-RU', publisher: { '@id': `${U}/#org` } };
+const crumbLd = crumbs.length ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ label: site.ui.home, href: '/' }, ...crumbs].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.label, item: new URL(x.href, U).href })) } : null;
+const allLd = [orgLd, webLd, ...(crumbLd ? [crumbLd] : []), ...ld];
+const env = import.meta.env;
+const metrika = env.PUBLIC_YANDEX_METRIKA_ID || '';
 const formTexts = { ...site.forms, nl: ft.newsletter };
 ---
 <!doctype html>
@@ -37,12 +47,23 @@ const formTexts = { ...site.forms, nl: ft.newsletter };
   <link rel="canonical" href={canonical} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
-  <meta property="og:type" content="website" />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta name="keywords" content={seo.keywords} />
+  <meta name="theme-color" content={seo.themeColor} />
+  <meta property="og:type" content={type} />
+  <meta property="og:site_name" content={seo.siteName} />
   <meta property="og:title" content={pageTitle} />
   <meta property="og:description" content={desc} />
   <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
   <meta property="og:locale" content="ru_RU" />
-  <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content={ogImage} />
+  <link rel="alternate" type="text/plain" href="/llms-full.txt" title="llms-full.txt" />
+  {env.PUBLIC_YANDEX_VERIFICATION && <meta name="yandex-verification" content={env.PUBLIC_YANDEX_VERIFICATION} />}
+  {env.PUBLIC_GOOGLE_VERIFICATION && <meta name="google-site-verification" content={env.PUBLIC_GOOGLE_VERIFICATION} />}
+  {allLd.map((x) => <script type="application/ld+json" set:html={JSON.stringify(x)} />)}
 </head>
 <body>
 <header class="hdr">
@@ -86,5 +107,12 @@ const formTexts = { ...site.forms, nl: ft.newsletter };
 <script is:inline src="/js/uait.js" defer></script>
 <script is:inline src="/js/site.js" defer></script>
 <slot name="after" />
+{metrika && <>
+  <div class="consent-bar" hidden data-metrika={metrika}>
+    <p>{seo.consent.text} <a href={seo.consent.href}>{seo.consent.more}</a></p>
+    <div><button class="btn btn--primary btn--sm" data-consent="yes">{seo.consent.accept}</button><button class="btn btn--outline btn--sm" data-consent="no">{seo.consent.decline}</button></div>
+  </div>
+  <script is:inline src="/js/metrika.js" defer></script>
+</>}
 </body>
 </html>

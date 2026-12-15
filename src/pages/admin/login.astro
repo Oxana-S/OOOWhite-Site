@@ -1,0 +1,34 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import A from '../../data/admin.json';
+import { check, cookieName, cookieOpts, makeSession } from '../../lib/auth';
+import { load, logAction } from '../../lib/store';
+import { tooMany } from '../../lib/inbox';
+export const prerender = false;
+let err = '';
+if (Astro.locals.user) return Astro.redirect('/admin/');
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const ip = Astro.request.headers.get('x-real-ip') || Astro.clientAddress || 'x';
+  const login = String(f.get('login') || '').trim().toLowerCase();
+  const u = load().users.find((x) => x.login === login);
+  if (tooMany('login:' + ip, 8)) err = A.login.slow;
+  else if (u && check(String(f.get('password') || ''), u.hash)) {
+    const secure = (Astro.request.headers.get('x-forwarded-proto') || Astro.url.protocol.replace(':', '')) === 'https';
+    Astro.cookies.set(cookieName, makeSession(u.login), cookieOpts(secure));
+    logAction(u.login, 'login');
+    return Astro.redirect('/admin/');
+  } else err = A.login.error;
+}
+---
+<Admin title={A.login.title}>
+  <div class="login card">
+    <h1>{A.brand}</h1>
+    {err && <p class="note note--err">{err}</p>}
+    <form method="post">
+      <label class="stack"><span class="muted">{A.login.user}</span><input name="login" autocomplete="username" required autofocus /></label>
+      <label class="stack"><span class="muted">{A.login.password}</span><input name="password" type="password" autocomplete="current-password" required /></label>
+      <button class="btn">{A.login.button}</button>
+    </form>
+  </div>
+</Admin>

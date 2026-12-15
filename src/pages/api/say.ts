@@ -2,6 +2,7 @@
 import type { APIRoute } from 'astro';
 import site from '../../data/site.json';
 import { clean, tooMany } from '../../lib/inbox';
+import { count } from '../../lib/store';
 
 export const prerender = false;
 
@@ -22,6 +23,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       signal: AbortSignal.timeout(60000),
     });
     if (!r.ok) return new Response('tts', { status: 502 });
+    count('say');
     return new Response(await r.arrayBuffer(), { headers: { 'Content-Type': r.headers.get('content-type') || 'audio/wav', 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('tts error', e);

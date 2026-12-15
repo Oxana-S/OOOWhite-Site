@@ -8,7 +8,7 @@ import site from '../data/site.json';
 import { n2 } from '../lib/text';
 const P = site.schoolPage;
 ---
-<Base title={P.title} cur="school">
+<Base title={P.title} cur="school" description={site.seo.pages.shkola} crumbs={[{ label: P.title, href: '/shkola/' }]}>
   <Band title={P.title} lead={P.lead} />
   <section class="sec"><div class="wrap">
     <Head eyebrow={P.howEyebrow} title={P.howTitle} />

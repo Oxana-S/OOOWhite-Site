@@ -1,0 +1,36 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import A from '../../data/admin.json';
+import { day } from '../../lib/admin';
+import { load } from '../../lib/store';
+export const prerender = false;
+const T = A.stats, K = A.kinds as Record<string, string>, S = A.statuses as Record<string, string>;
+const d = load();
+const real = d.items.filter((x) => x.kind !== 'spam');
+const today = day(new Date().toISOString());
+const ago = (n: number) => day(new Date(Date.now() - n * 864e5).toISOString());
+const since = (n: number) => real.filter((x) => day(x.at) > ago(n)).length;
+const group = (arr: typeof real, key: (x: (typeof real)[0]) => string) => Object.entries(arr.reduce((m, x) => { const k = key(x); m[k] = (m[k] || 0) + 1; return m; }, {} as Record<string, number>)).sort((a, b) => b[1] - a[1]);
+const say = d.counters.say || {};
+const saySum = (n: number) => Object.entries(say).filter(([k]) => k > ago(n)).reduce((a, [, v]) => a + v, 0);
+---
+<Admin title={T.title} cur="stats">
+  <h1>{T.title}</h1>
+  <div class="kpis">
+    <div class="card kpi"><b>{real.filter((x) => day(x.at) === today).length}</b><span>{T.day}</span></div>
+    <div class="card kpi"><b>{since(7)}</b><span>{T.week}</span></div>
+    <div class="card kpi"><b>{since(30)}</b><span>{T.month}</span></div>
+    <div class="card kpi"><b>{real.length}</b><span>{T.total}</span></div>
+  </div>
+  <div class="split">
+    <div class="card"><h2>{T.byKind}</h2>{group(real, (x) => x.kind).map(([k, v]) => <div class="line"><span>{K[k]}</span><b>{v}</b></div>)}</div>
+    <div class="card"><h2>{T.byStatus}</h2>{group(real, (x) => x.status).map(([k, v]) => <div class="line"><span>{S[k]}</span><b>{v}</b></div>)}</div>
+    <div class="card"><h2>{T.byPage}</h2>{group(real, (x) => x.page || '—').slice(0, 10).map(([k, v]) => <div class="line"><span>{k}</span><b>{v}</b></div>)}</div>
+  </div>
+  <div class="kpis" style="margin-top:16px">
+    <div class="card kpi"><b>{saySum(1)}</b><span>{T.say} · {T.day}</span></div>
+    <div class="card kpi"><b>{saySum(30)}</b><span>{T.say} · {T.month}</span></div>
+    <div class="card kpi"><b>{d.subscribers.filter((s) => s.active).length}</b><span>{T.subscribers}</span></div>
+    <div class="card kpi"><b>{d.items.length - real.length}</b><span>{T.spam}</span></div>
+  </div>
+</Admin>

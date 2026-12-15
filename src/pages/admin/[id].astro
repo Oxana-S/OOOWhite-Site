@@ -1,0 +1,113 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import A from '../../data/admin.json';
+import site from '../../data/site.json';
+import { fmt, isEmail, phoneHref } from '../../lib/admin';
+import { event, getItem, isBlocked, load, save, setBlocked } from '../../lib/store';
+import { reply, smtpReady } from '../../lib/inbox';
+export const prerender = false;
+const it = getItem(Astro.params.id || '');
+const user = Astro.locals.user;
+const I = A.item, E = A.events as Record<string, string>, S = A.statuses as Record<string, string>, K = A.kinds as Record<string, string>;
+let note = '', err = '';
+if (it && Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const act = String(f.get('act') || '');
+  const v = (k: string) => String(f.get(k) || '').trim();
+  if (act === 'save') {
+    const st = v('status') as typeof it.status, ow = v('owner');
+    if (st in S && st !== it.status) { it.status = st; event(it, user, 'status', S[st]); }
+    if (ow !== it.owner && (ow === '' || load().users.find((u) => u.login === ow))) { it.owner = ow; event(it, user, 'owner', load().users.find((u) => u.login === ow)?.name || ow || '—'); }
+    note = I.saved;
+  } else if (act === 'note' && v('note')) { event(it, user, 'note', v('note').slice(0, 5000)); note = I.noteAdded; }
+  else if (act === 'reply') {
+    const to = v('to'), subj = v('subject') || I.replySubjectDefault, text = v('text');
+    if (!isEmail(to)) err = I.replyNoEmail;
+    else if (!smtpReady()) err = I.replyNoSmtp;
+    else if (text) {
+      try { await reply(to, subj, text); event(it, user, 'reply', `${to} · ${subj}\n\n${text}`); if (it.status === 'new' || it.status === 'work') { it.status = 'answered'; event(it, user, 'status', S.answered); } note = I.replyOk; }
+      catch (e) { console.error(e); err = I.replyFail; }
+    }
+  }
+  else if (act === 'spam' && it.kind !== 'spam') { it.was = it.kind; it.kind = 'spam'; event(it, user, 'spam'); }
+  else if (act === 'unspam' && it.kind === 'spam') { it.kind = (it.was as typeof it.kind) || (it.track === 'school' ? 'school' : 'request'); event(it, user, 'unspam'); }
+  else if (act === 'block') { setBlocked(it.ip, true); event(it, user, 'block', it.ip); }
+  else if (act === 'unblock') { setBlocked(it.ip, false); event(it, user, 'unblock', it.ip); }
+  save();
+}
+const users = load().users;
+const uname = (l: string) => users.find((u) => u.login === l)?.name || l;
+const email = it && isEmail(it.contact) ? it.contact : '';
+const tel = it ? phoneHref(it.contact) : '';
+const blocked = it ? isBlocked(it.ip) : false;
+const F = it ? site.forms[it.kind === 'school' || it.was === 'school' ? 'school' : 'request'].fields : [];
+const label = (n: string) => F.find((x) => x.name === n)?.label || n;
+const ico = {
+  call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  copy: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="8" height="8" rx="2"/><path d="M3 10V4a1 1 0 0 1 1-1h6"/></svg>',
+};
+---
+<Admin title={it ? it.name || it.id : I.notFound} cur={it?.kind === 'spam' ? 'spam' : 'inbox'}>
+  <p><a href={it?.kind === 'spam' ? '/admin/?view=spam' : '/admin/'}>{I.back}</a></p>
+  {!it ? <div class="card">{I.notFound}</div> : <>
+  <h1>{it.name || '—'} <span class={`tag tag--${it.status}`}>{S[it.status]}</span> <span class="tag">{K[it.kind]}</span></h1>
+  {note && <p class="note">{note}</p>}{err && <p class="note note--err">{err}</p>}
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>{I.fields}</h2>
+        <dl>
+          <dt>{label('name')}</dt><dd>{it.name || '—'}</dd>
+          {it.company && <><dt>{label('company')}</dt><dd>{it.company}</dd></>}
+          <dt>{label('contact')}</dt><dd>{it.contact || '—'}<span class="acts">
+            {tel && <a class="ib" href={tel} data-tip={I.call} aria-label={I.call} set:html={ico.call} />}
+            {email && <a class="ib" href={`mailto:${email}`} data-tip={I.mail} aria-label={I.mail} set:html={ico.mail} />}
+            {it.contact && <button type="button" class="ib" data-copy={it.contact} data-tip={I.copy} data-done={I.copied} aria-label={I.copy} set:html={ico.copy} />}
+          </span></dd>
+          {it.track && <><dt>{label('track')}</dt><dd>{it.track}</dd></>}
+          <dt>{I.at}</dt><dd>{fmt(it.at)}</dd>
+          <dt>{I.page}</dt><dd>{it.page ? <a href={it.page} target="_blank">{it.page}</a> : '—'}</dd>
+          <dt>{I.ip}</dt><dd>{it.ip || '—'} {blocked && <span class="tag tag--new">{I.blocked}</span>}</dd>
+        </dl>
+        {it.message && <div class="msg">{it.message}</div>}
+      </div>
+      <div class="card">
+        <h2>{I.reply}</h2>
+        {!email ? <p class="muted">{I.replyNoEmail}</p> :
+        <form method="post" class="stack">
+          <input type="hidden" name="csrf" value={Astro.locals.csrf} /><input type="hidden" name="act" value="reply" />
+          <div class="row"><label style="flex:1">{I.replyTo}<input name="to" value={email} /></label><label style="flex:2">{I.replySubject}<input name="subject" value={I.replySubjectDefault} /></label></div>
+          <label class="stack"><span class="muted">{I.replyText}</span><textarea name="text" required></textarea></label>
+          <div><button class="btn">{I.replySend}</button></div>
+        </form>}
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <form method="post" class="row">
+          <input type="hidden" name="csrf" value={Astro.locals.csrf} /><input type="hidden" name="act" value="save" />
+          <label>{I.status}<select name="status">{Object.entries(S).map(([k, v]) => <option value={k} selected={it.status === k}>{v}</option>)}</select></label>
+          <label>{I.owner}<select name="owner"><option value="">—</option>{users.map((u) => <option value={u.login} selected={it.owner === u.login}>{u.name || u.login}</option>)}</select></label>
+          <button class="btn">{I.save}</button>
+        </form>
+      </div>
+      <div class="card">
+        <form method="post" class="stack">
+          <input type="hidden" name="csrf" value={Astro.locals.csrf} /><input type="hidden" name="act" value="note" />
+          <label class="stack"><span class="muted">{I.note}</span><textarea name="note" style="min-height:80px" required></textarea></label>
+          <div><button class="btn btn--ghost">{I.addNote}</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>{I.history}</h2>
+        <ul class="hist">{[...it.events].reverse().map((e) => <li><time>{fmt(e.at)}</time><div><b>{E[e.type] || e.type}</b>{e.by && <span class="muted"> · {uname(e.by)}</span>}{e.text && <div class="txt">{e.text}</div>}</div></li>)}</ul>
+      </div>
+      <div class="card row">
+        <form method="post"><input type="hidden" name="csrf" value={Astro.locals.csrf} /><input type="hidden" name="act" value={it.kind === 'spam' ? 'unspam' : 'spam'} /><button class="btn btn--warn">{it.kind === 'spam' ? I.notSpam : I.markSpam}</button></form>
+        {it.ip && <form method="post"><input type="hidden" name="csrf" value={Astro.locals.csrf} /><input type="hidden" name="act" value={blocked ? 'unblock' : 'block'} /><button class="btn btn--warn">{blocked ? I.unblock : I.block}</button></form>}
+      </div>
+    </div>
+  </div>
+  </>}
+</Admin>

@@ -1,0 +1,49 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import A from '../../data/admin.json';
+import { filterItems, fmt, qs, readFilter } from '../../lib/admin';
+import { load } from '../../lib/store';
+export const prerender = false;
+const f = readFilter(Astro.url);
+const spam = f.view === 'spam';
+const PER = 50;
+const all = filterItems(f);
+const page = Math.max(1, Number(Astro.url.searchParams.get('p') || 1));
+const items = all.slice((page - 1) * PER, page * PER);
+const users = Object.fromEntries(load().users.map((u) => [u.login, u.name || u.login]));
+const K = A.kinds as Record<string, string>, S = A.statuses as Record<string, string>, C = A.inbox.cols;
+const exp = `/admin/export/?type=items&${qs(f)}`;
+---
+<Admin title={spam ? A.inbox.spamTitle : A.inbox.title} cur={spam ? 'spam' : 'inbox'}>
+  <h1>{spam ? A.inbox.spamTitle : A.inbox.title} <span class="muted">· {all.length}</span></h1>
+  <form class="bar" method="get">
+    {spam && <input type="hidden" name="view" value="spam" />}
+    {!spam && <label>{A.inbox.kind}<select name="kind"><option value="">{A.inbox.all}</option>{['request', 'school', 'call'].map((k) => <option value={k} selected={f.kind === k}>{K[k]}</option>)}</select></label>}
+    {!spam && <label>{A.inbox.status}<select name="status"><option value="">{A.inbox.all}</option>{Object.entries(S).map(([k, v]) => <option value={k} selected={f.status === k}>{v}</option>)}</select></label>}
+    <label>{A.inbox.from}<input type="date" name="from" value={f.from} /></label>
+    <label>{A.inbox.to}<input type="date" name="to" value={f.to} /></label>
+    <label style="flex:1;min-width:220px">&nbsp;<input name="q" value={f.q} placeholder={A.inbox.search} /></label>
+    <button class="btn">{A.inbox.find}</button>
+    <a class="btn btn--ghost" href={spam ? '/admin/?view=spam' : '/admin/'}>{A.inbox.reset}</a>
+    <a class="btn btn--ghost" href={exp}>{A.inbox.export}</a>
+  </form>
+  {items.length === 0 ? <div class="card muted">{A.inbox.empty}</div> :
+  <table>
+    <thead><tr><th>{C.date}</th><th>{C.kind}</th><th>{C.who}</th><th>{C.contact}</th><th>{C.text}</th><th>{C.status}</th><th>{C.owner}</th></tr></thead>
+    <tbody>{items.map((it) => (
+      <tr data-href={`/admin/${it.id}/`} class={it.status === 'new' && !spam ? 'is-new' : ''}>
+        <td class="nw">{fmt(it.at)}</td>
+        <td class="nw">{spam ? `${K.spam} · ${K[it.track] || ''}` : K[it.kind]}</td>
+        <td><a href={`/admin/${it.id}/`}>{it.name || A.inbox.nobody}</a>{it.company && <div class="muted">{it.company}</div>}</td>
+        <td class="nw">{it.contact}</td>
+        <td class="t">{it.message || it.track}</td>
+        <td><span class={`tag tag--${it.status}`}>{S[it.status]}</span></td>
+        <td class="nw">{users[it.owner] || A.inbox.nobody}</td>
+      </tr>
+    ))}</tbody>
+  </table>}
+  {all.length > PER && <div class="pager">
+    <span>{(page - 1) * PER + 1}–{Math.min(page * PER, all.length)} / {all.length}</span>
+    <span>{page > 1 && <a class="btn btn--ghost" href={`?${qs(f)}&p=${page - 1}`}>←</a>} {page * PER < all.length && <a class="btn btn--ghost" href={`?${qs(f)}&p=${page + 1}`}>→</a>}</span>
+  </div>}
+</Admin>

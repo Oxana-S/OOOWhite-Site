@@ -11,4 +11,5 @@ sudo -u ooowhite -H env $(grep "^PUBLIC_" /etc/ooowhite.env | xargs) npm run bui
 systemctl restart ooowhite
 sleep 2
 systemctl is-active --quiet ooowhite && curl -fsS -o /dev/null http://127.0.0.1:4321/llms.txt
+sudo -u ooowhite -H node scripts/indexnow.mjs || true   # сообщить Яндексу об обновлении
 echo "Готово: $(sudo -u ooowhite git log -1 --format='%h %s')"

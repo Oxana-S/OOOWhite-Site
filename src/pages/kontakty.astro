@@ -13,7 +13,7 @@ const items = [
 // виджет Доброслова: адрес скрипта и код ИИ-сотрудника — из окружения сборки (их даёт агент Доброслова)
 const widget = { src: import.meta.env.PUBLIC_DOBROSLOV_WIDGET_SRC || '', agent: import.meta.env.PUBLIC_DOBROSLOV_AGENT || '', demo: STATIC_DEMO };
 ---
-<Base title={P.title} cur="contacts">
+<Base title={P.title} cur="contacts" description={site.seo.pages.kontakty} crumbs={[{ label: P.title, href: '/kontakty/' }]}>
 <section class="night band" data-call data-texts={JSON.stringify(T)}>
   <span class="glow glow--blue" aria-hidden="true"></span><span class="glow glow--db" aria-hidden="true" style="left:140px;bottom:-260px"></span>
   <div class="wrap">

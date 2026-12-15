@@ -133,9 +133,13 @@
     tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.pair); }); });
     sides.forEach(function (s) {
       s.addEventListener('click', function () {
+        /* повторное нажатие на звучащую фразу — остановить */
+        if (active === s && Sound.active()) { Sound.stop(); return; }
         sides.forEach(function (x) { x.classList.toggle('on', x === s); x.classList.remove('drop'); });
-        void s.offsetWidth; s.classList.add('drop'); active = s;
-        Sound.play({ src: s.dataset.src, text: s.dataset.text, words: 6, onEnd: function () { if (active === s) active = null; } });
+        void s.offsetWidth; s.classList.add('drop');
+        var ib = $('.ibtn', s);
+        Sound.play({ src: s.dataset.src, text: s.dataset.text, words: 6, onEnd: function () { ib.innerHTML = ICON_PLAY; if (active === s) active = null; } });
+        active = s; ib.innerHTML = ICON_PAUSE;
       });
     });
     show(tabs[0].dataset.pair);

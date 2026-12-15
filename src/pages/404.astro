@@ -6,7 +6,7 @@ const P = site.notFound;
 const B = [6, 14, 30, 52, 30, 18, 40, 12, 6];
 const line = Array.from({ length: 96 }, (_, i) => (i >= 44 && i <= 52 ? B[(i - 44) % 9] : 0));
 ---
-<Base title={P.title}>
+<Base title={P.title} description={site.seo.pages.notFound} noindex>
   <section class="night nf"><span class="glow glow--blue" aria-hidden="true"></span><div class="wrap">
     <p class="nf__code">404</p>
     <div class="nf__line" aria-hidden="true">{line.map((h) => h ? <i class="blip" style={`height:${h}px`}></i> : <i></i>)}</div>

@@ -1,0 +1,35 @@
+---
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/unbounded/700.css';
+import '../styles/admin.css';
+import A from '../data/admin.json';
+import { load } from '../lib/store';
+interface Props { title: string; cur?: string }
+const { title, cur = '' } = Astro.props;
+const user = Astro.locals.user;
+const me = load().users.find((u) => u.login === user);
+const fresh = load().items.filter((x) => x.kind !== 'spam' && x.status === 'new').length;
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{title} — {A.title}</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  {user && <header class="top"><div class="in">
+    <b>{A.brand}</b>
+    <nav>{A.nav.map((n) => <a href={n.href} aria-current={n.key === cur ? 'page' : undefined}>{n.label}{n.key === 'inbox' && fresh > 0 && <span class="n">{fresh}</span>}</a>)}</nav>
+    <span class="me"><span>{me?.name || user}</span><a href="/admin/logout/">{A.logout}</a></span>
+  </div></header>}
+  <main><slot /></main>
+  <script is:inline>
+    // строка таблицы целиком открывает обращение; «Скопировать» — в буфер
+    document.querySelectorAll('tr[data-href]').forEach((r) => r.addEventListener('click', (e) => { if (!e.target.closest('a,button,input,select')) location.href = r.dataset.href; }));
+    document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy); const t = b.dataset.tip; b.dataset.tip = b.dataset.done; setTimeout(() => (b.dataset.tip = t), 1500); }));
+  </script>
+</body>
+</html>

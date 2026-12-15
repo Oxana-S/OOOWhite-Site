@@ -1,9 +1,6 @@
-// Приём заявок и подписок: запись в файл + письмо на почту (если настроен SMTP)
-import fs from 'node:fs';
-import path from 'node:path';
+// Письма с сайта (если настроен SMTP) и ограничение частоты запросов
 import nodemailer from 'nodemailer';
 
-const DATA_DIR = process.env.DATA_DIR || path.resolve('data');
 const hits = new Map<string, number[]>();
 
 export function tooMany(ip: string, limit = 5, windowMs = 10 * 60 * 1000): boolean {
@@ -14,21 +11,22 @@ export function tooMany(ip: string, limit = 5, windowMs = 10 * 60 * 1000): boole
   return list.length > limit;
 }
 
-export function save(file: string, record: Record<string, unknown>) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.appendFileSync(path.join(DATA_DIR, file), JSON.stringify({ at: new Date().toISOString(), ...record }) + '\n');
+export const smtpReady = () => { const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env; return !!(SMTP_HOST && SMTP_USER && SMTP_PASS); };
+function transport() {
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
+  return nodemailer.createTransport({ host: SMTP_HOST, port: Number(SMTP_PORT || 465), secure: Number(SMTP_PORT || 465) === 465, auth: { user: SMTP_USER, pass: SMTP_PASS } });
 }
-
+/** уведомление команде */
 export async function mail(subject: string, lines: [string, string][]) {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_TO } = process.env;
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !MAIL_TO) return false;
-  const t = nodemailer.createTransport({
-    host: SMTP_HOST, port: Number(SMTP_PORT || 465), secure: Number(SMTP_PORT || 465) === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-  });
+  if (!smtpReady() || !process.env.MAIL_TO) return false;
   const text = lines.map(([k, v]) => `${k}: ${v}`).join('\n');
-  await t.sendMail({ from: SMTP_USER, to: MAIL_TO, subject, text });
+  await transport().sendMail({ from: process.env.SMTP_USER, to: process.env.MAIL_TO, subject, text });
   return true;
+}
+/** ответ клиенту из админки */
+export async function reply(to: string, subject: string, text: string) {
+  if (!smtpReady()) throw new Error('smtp');
+  await transport().sendMail({ from: process.env.SMTP_USER, to, replyTo: process.env.MAIL_TO || process.env.SMTP_USER, subject, text });
 }
 
 export const clean = (v: unknown, max = 2000) => String(v ?? '').trim().slice(0, max);
