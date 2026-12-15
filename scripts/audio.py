@@ -11,6 +11,9 @@
   2. Для заголовка считает время начала каждого слова (Whisper) → data-timings.
   3. Записывает пути, тайминги и длительности обратно в site.json.
 Ударение в тексте (у`чим) передаётся в Golosar TTS знаком U+0301.
+Если модель произносит слово неверно, текст для озвучки задаётся отдельно, а на сайте остаётся правильное написание:
+  заголовок — home.hero.ttsText (например, «машыны», чтобы не звучало «мащины»),
+  строка «Что мы умеем» — поле say у строки.
 Адрес озвучки: GOLOSAR_TTS_URL (по умолчанию — открытая демо-озвучка golosar.tech).
 Нужно: ffmpeg, pip install faster-whisper.
 """
@@ -75,7 +78,7 @@ S = json.load(open(SITE)); H = S['home']; tmp = '/tmp/uait-audio'; os.makedirs(t
 jobs = []  # (группа, объект, текст, голоса, файл)
 if ONLY in (None, 'hero'):
     for i, v in enumerate(H['hero']['voices']):
-        jobs.append(('hero', v, H['hero']['title'], [v['tts']], f'audio/hero/{v["code"]}.mp3'))
+        jobs.append(('hero', v, H['hero'].get('ttsText', H['hero']['title']), [v['tts']], f'audio/hero/{v["code"]}.mp3'))
 if ONLY in (None, 'stress'):
     for p in H['duel']['pairs']:
         for j, s in enumerate(p['sides']):
@@ -83,7 +86,7 @@ if ONLY in (None, 'stress'):
 if ONLY in (None, 'tech'):
     for i, t in enumerate(H['tech']['items']):
         vs = t['tts'] if isinstance(t['tts'], list) else [t['tts']]
-        text = f"{t['title']}. {t['text']}." if len(vs) == 1 else t['title'] + '.'
+        text = t.get('say') or (f"{t['title']}. {t['text']}." if len(vs) == 1 else t['title'] + '.')
         jobs.append(('tech', t, text, vs, f'audio/tech/{i + 1:02d}.mp3'))
 
 for g, obj, text, voices, rel in jobs:
