@@ -529,3 +529,22 @@ button { cursor: pointer; }
 /* знак ударения над заглавной буквой (логотип) */
 .logo__mark .v::after { top: -.24em; height: .2em; left: 50%; }
 .logo__sub { max-width: 150px; }
+
+/* ---------- Правки v6 (после проверки на 1440 и 390) ---------- */
+/* скриншот платформы показывается целиком: рамка по картинке, края мягко гаснут */
+.shot, .stage--db .shot { aspect-ratio: auto; align-self: center; }
+.shot img, .shot video { height: auto; }
+/* схема Golosar TTS: линии доходят до кнопки и до обеих платформ */
+.scheme__lines::after { top: calc(-1 * var(--space-2)); height: calc(17px + var(--space-2)); }
+.scheme__lines::before { bottom: calc(-1 * var(--space-2)); height: calc(17px + var(--space-2)); }
+/* волна плеера не вылезает за карточку */
+.player .wave { overflow: hidden; }
+@media (max-width: 960px) {
+  .shot { aspect-ratio: auto; }
+  /* шкала «Как мы растём» той же высоты, что и список событий */
+  .track { align-self: stretch; justify-content: space-between; gap: 0; }
+  .track i { height: 2px !important; }
+}
+@media (max-width: 420px) {
+  .stage__top .display-l { font-size: 30px; }
+}
